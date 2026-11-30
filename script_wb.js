@@ -98,7 +98,10 @@ const data = [
             { id: "yellow-beehemoth-quiver", name: "Yellow Beehemoth Quiver", img: "rotmg sheet/wh/yellow-beehemoth-quiver.png", difficulty: "medium", type: "ability" },
             { id: "deadly-keg", name: "Deadly Keg", img: "rotmg sheet/wh/new-deadly-keg.png", difficulty: "medium", type: "ability" },
             { id: "mighty-stein", name: "Mighty Stein", img: "rotmg sheet/wh/new-mighty-stein.png", difficulty: "medium", type: "ring" },
-            { id: "greaterhosen", name: "Greaterhosen", img: "rotmg sheet/wh/new-greaterhosen.png", difficulty: "medium", type: "armor" }
+            { id: "greaterhosen", name: "Greaterhosen", img: "rotmg sheet/wh/new-greaterhosen.png", difficulty: "medium", type: "armor" },
+            { id: "cloak-of-bloody-surprises", name: "Cloak of Bloody Surprises", img: "rotmg sheet/wh/cloak-of-bloody-surprises.png", difficulty: "medium", type: "ability" },
+            { id: "incubation-mace", name: "Incubation Mace", img: "rotmg sheet/wh/incubation-mace.png", difficulty: "medium", type: "weapon" },
+            { id: "vitamine-buster", name: "Vitamine Buster", img: "rotmg sheet/wh/vitamine-buster.png", difficulty: "medium", type: "ability" }
         ]
     },
     {
@@ -263,6 +266,19 @@ const data = [
             { id: "spice-wand", name: "Spice Wand", img: "rotmg sheet/wh/new-spice-wand.png", difficulty: "hard", type: "weapon" },
             { id: "dr-swordsworth", name: "Dr. Swordsworth", img: "rotmg sheet/wh/new-dr-swordsworth.png", difficulty: "hard", type: "weapon" },
             { id: "arbiters-wrath", name: "Arbiter's Wrath", img: "rotmg sheet/wh/new-arbiters-wrath.png", difficulty: "hard", type: "weapon" }
+        ]
+    },
+    {
+        dungeon: "Jack Frost",
+        bossImg: "rotmg sheet/dung/jack-frost.png",
+        graves: 4,
+        items: [
+            { id: "evergreen-dagger", name: "Evergreen Dagger", img: "rotmg sheet/wh/evergreen-dagger.png", difficulty: "medium", type: "weapon" },
+            { id: "garland-bow", name: "Garland Bow", img: "rotmg sheet/wh/garland-bow.png", difficulty: "medium", type: "weapon" },
+            { id: "sleigh-bell-staff", name: "Sleigh Bell Staff", img: "rotmg sheet/wh/sleigh-bell-staff.png", difficulty: "medium", type: "weapon" },
+            { id: "brass-chamberstick", name: "Brass Chamberstick", img: "rotmg sheet/wh/brass-chamberstick.png", difficulty: "medium", type: "weapon" },
+            { id: "cheerful-chipper", name: "Cheerful Chipper", img: "rotmg sheet/wh/cheerful-chipper.png", difficulty: "medium", type: "weapon" },
+            { id: "candy-katana", name: "Candy Katana", img: "rotmg sheet/wh/candy-katana.png", difficulty: "medium", type: "weapon" }
         ]
     },
     {
@@ -602,7 +618,11 @@ const data = [
         bossImg: "rotmg sheet/dung/adks.gif",
         graves: 9,
         items: [
-            { id: "kogbold-multitool", name: "Kogbold Multitool", img: "rotmg sheet/wh/komu1.png", difficulty: "exalt", type: "ability" }
+            { id: "kogbold-multitool", name: "Kogbold Multitool", img: "rotmg sheet/wh/komu1.png", difficulty: "exalt", type: "ability" },
+            { id: "atavistic-soul-sabre", name: "Atavistic Soul Sabre", img: "rotmg sheet/wh/atavistic-soul-sabre.png", difficulty: "exalt", type: "weapon" },
+            { id: "clockwork-repeater", name: "Clockwork Repeater", img: "rotmg sheet/wh/clockwork-repeater.png", difficulty: "exalt", type: "weapon" },
+            { id: "mechanical-kogbold-limb", name: "Mechanical Kogbold Limb", img: "rotmg sheet/wh/mechanical-kogbold-limb.png", difficulty: "exalt", type: "weapon" },
+            { id: "socket-blade", name: "Socket Blade", img: "rotmg sheet/wh/socket-blade.png", difficulty: "exalt", type: "weapon" }
         ]
     },
     {
@@ -756,7 +776,12 @@ const data = [
             { id: "overwhelming-axehead", name: "Overwhelming Axehead", img: "rotmg sheet/wh/ovax.png", difficulty: "exalt", type: "ability" },
             { id: "motivational-megaphone", name: "Motivational Megaphone", img: "rotmg sheet/wh/mome.png", difficulty: "exalt", type: "ability" },
             { id: "damnation", name: "Damnation", img: "rotmg sheet/wh/damn.png", difficulty: "exalt", type: "weapon" },
-            { id: "vial-of-soul-extract", name: "Vial of Soul Extract", img: "rotmg sheet/wh/vose.png", difficulty: "exalt", type: "ability" }
+            { id: "vial-of-soul-extract", name: "Vial of Soul Extract", img: "rotmg sheet/wh/vose.png", difficulty: "exalt", type: "ability" },
+            { id: "jailers-scythe", name: "Jailer's Scythe", img: "rotmg sheet/wh/jailers-scythe.png", difficulty: "exalt", type: "weapon" },
+            { id: "deliverance", name: "Deliverance", img: "rotmg sheet/wh/deliverance.png", difficulty: "exalt", type: "weapon" },
+            { id: "pandemic-poison", name: "Pandemic Poison", img: "rotmg sheet/wh/pandemic-poison.png", difficulty: "exalt", type: "ability" },
+            { id: "boundless-vessel", name: "Boundless Vessel", img: "rotmg sheet/wh/boundless-vessel.png", difficulty: "exalt", type: "armor" },
+            { id: "amulet-of-restoration", name: "Amulet of Restoration", img: "rotmg sheet/wh/amulet-of-restoration.png", difficulty: "exalt", type: "ring" }
         ]
     },
     {

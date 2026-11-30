@@ -83,7 +83,13 @@ const data = [
             { id: "cloak-of-the-deep-s", name: "Cloak of the Deep", img: "rotmg sheet/sh/cloak-of-the-deep.png", difficulty: "medium", type: "ability" },
             { id: "deadly-keg-s", name: "Deadly Keg", img: "rotmg sheet/sh/new-deadly-keg.png", difficulty: "medium", type: "ability" },
             { id: "mighty-stein-s", name: "Mighty Stein", img: "rotmg sheet/sh/new-mighty-stein.png", difficulty: "medium", type: "ring" },
-            { id: "greaterhosen-s", name: "Greaterhosen", img: "rotmg sheet/sh/new-greaterhosen.png", difficulty: "medium", type: "armor" }
+            { id: "greaterhosen-s", name: "Greaterhosen", img: "rotmg sheet/sh/new-greaterhosen.png", difficulty: "medium", type: "armor" },
+            { id: "incubation-mace-s", name: "Incubation Mace", img: "rotmg sheet/sh/incubation-mace.png", difficulty: "medium", type: "weapon" },
+            { id: "cloak-of-bloody-surprises-s", name: "Cloak of Bloody Surprises", img: "rotmg sheet/sh/cloak-of-bloody-surprises.png", difficulty: "medium", type: "ability" },
+            { id: "red-beehemoth-quiver-s", name: "Red Beehemoth Quiver", img: "rotmg sheet/sh/red-beehemoth-quiver.png", difficulty: "medium", type: "ability" },
+            { id: "blue-beehemoth-quiver-s", name: "Blue Beehemoth Quiver", img: "rotmg sheet/sh/blue-beehemoth-quiver.png", difficulty: "medium", type: "ability" },
+            { id: "yellow-beehemoth-quiver-s", name: "Yellow Beehemoth Quiver", img: "rotmg sheet/sh/yellow-beehemoth-quiver.png", difficulty: "medium", type: "ability" },
+            { id: "vitamine-buster-s", name: "Vitamine Buster", img: "rotmg sheet/sh/vitamine-buster.png", difficulty: "medium", type: "ability" }
         ]
     },
     {
@@ -232,6 +238,19 @@ const data = [
             { id: "fitted-protective-matrix-s", name: "Fitted Protective Matrix", img: "rotmg sheet/sh/new-fitted-protective-matrix.png", difficulty: "hard", type: "armor" },
             { id: "magic-protective-matrix-s", name: "Magic Protective Matrix", img: "rotmg sheet/sh/new-magic-protective-matrix.png", difficulty: "hard", type: "armor" },
             { id: "heavy-protective-matrix-s", name: "Heavy Protective Matrix", img: "rotmg sheet/sh/new-heavy-protective-matrix.png", difficulty: "hard", type: "armor" }
+        ]
+    },
+    {
+        dungeon: "Jack Frost",
+        bossImg: "rotmg sheet/dung/jack-frost.png",
+        graves: 4,
+        items: [
+            { id: "evergreen-dagger-s", name: "Evergreen Dagger", img: "rotmg sheet/sh/evergreen-dagger.png", difficulty: "medium", type: "weapon" },
+            { id: "garland-bow-s", name: "Garland Bow", img: "rotmg sheet/sh/garland-bow.png", difficulty: "medium", type: "weapon" },
+            { id: "sleigh-bell-staff-s", name: "Sleigh Bell Staff", img: "rotmg sheet/sh/sleigh-bell-staff.png", difficulty: "medium", type: "weapon" },
+            { id: "brass-chamberstick-s", name: "Brass Chamberstick", img: "rotmg sheet/sh/brass-chamberstick.png", difficulty: "medium", type: "weapon" },
+            { id: "cheerful-chipper-s", name: "Cheerful Chipper", img: "rotmg sheet/sh/cheerful-chipper.png", difficulty: "medium", type: "weapon" },
+            { id: "candy-katana-s", name: "Candy Katana", img: "rotmg sheet/sh/candy-katana.png", difficulty: "medium", type: "weapon" }
         ]
     },
     {
@@ -536,7 +555,12 @@ const data = [
             { id: "motivational-megaphone-s", name: "Motivational Megaphone", img: "rotmg sheet/sh/mome.png", difficulty: "exalt", type: "ability" },
             { id: "damnation-s", name: "Damnation", img: "rotmg sheet/sh/damn.png", difficulty: "exalt", type: "weapon" },
             { id: "soul-extract-vial-s", name: "Vial of Soul Extract", img: "rotmg sheet/sh/vial.png", difficulty: "exalt", type: "ability" },
-            { id: "overwhelming-axehead-s", name: "Overwhelming Axehead", img: "rotmg sheet/sh/overwhelming-axehead.png", difficulty: "exalt", type: "ability" }
+            { id: "overwhelming-axehead-s", name: "Overwhelming Axehead", img: "rotmg sheet/sh/overwhelming-axehead.png", difficulty: "exalt", type: "ability" },
+            { id: "jailers-scythe-s", name: "Jailer's Scythe", img: "rotmg sheet/sh/jailers-scythe.png", difficulty: "exalt", type: "weapon" },
+            { id: "deliverance-s", name: "Deliverance", img: "rotmg sheet/sh/deliverance.png", difficulty: "exalt", type: "weapon" },
+            { id: "pandemic-poison-s", name: "Pandemic Poison", img: "rotmg sheet/sh/pandemic-poison.png", difficulty: "exalt", type: "ability" },
+            { id: "boundless-vessel-s", name: "Boundless Vessel", img: "rotmg sheet/sh/boundless-vessel.png", difficulty: "exalt", type: "armor" },
+            { id: "amulet-of-restoration-s", name: "Amulet of Restoration", img: "rotmg sheet/sh/amulet-of-restoration.png", difficulty: "exalt", type: "ring" }
         ]
     },
     {
@@ -557,7 +581,12 @@ const data = [
         bossImg: "rotmg sheet/dung/adks.gif",
         graves: 9,
         items: [
-            { id: "kogbold-multitool-s", name: "Kogbold Multitool", img: "rotmg sheet/sh/komus.png", difficulty: "exalt", type: "ability" }
+            { id: "kogbold-multitool-s", name: "Kogbold Multitool", img: "rotmg sheet/sh/komus.png", difficulty: "exalt", type: "ability" },
+            { id: "kogbold-enhancement-core-s", name: "Kogbold Enhancement Core", img: "rotmg sheet/sh/kogbold-enhancement-core.png", difficulty: "exalt", type: "ring" },
+            { id: "atavistic-soul-sabre-s", name: "Atavistic Soul Sabre", img: "rotmg sheet/sh/atavistic-soul-sabre.png", difficulty: "exalt", type: "weapon" },
+            { id: "clockwork-repeater-s", name: "Clockwork Repeater", img: "rotmg sheet/sh/clockwork-repeater.png", difficulty: "exalt", type: "weapon" },
+            { id: "mechanical-kogbold-limb-s", name: "Mechanical Kogbold Limb", img: "rotmg sheet/sh/mechanical-kogbold-limb.png", difficulty: "exalt", type: "weapon" },
+            { id: "socket-blade-s", name: "Socket Blade", img: "rotmg sheet/sh/socket-blade.png", difficulty: "exalt", type: "weapon" }
         ]
     },
     {
