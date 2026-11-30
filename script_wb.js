@@ -91,7 +91,14 @@ const data = [
             { id: "evolutionary-records", name: "Evolutionary Records", img: "rotmg sheet/wh/evolutionary-records.png", difficulty: "medium", type: "ability" },
             { id: "pollen-incendiary", name: "Pollen Incendiary", img: "rotmg sheet/wh/pollen-incendiary.png", difficulty: "medium", type: "ability" },
             { id: "runes-of-knowledge", name: "Runes of Knowledge", img: "rotmg sheet/wh/runes-of-knowledge.png", difficulty: "medium", type: "ability" },
-            { id: "cloak-of-the-deep", name: "Cloak of the Deep", img: "rotmg sheet/wh/cloak-of-the-deep.png", difficulty: "medium", type: "ability" }
+            { id: "cloak-of-the-deep", name: "Cloak of the Deep", img: "rotmg sheet/wh/cloak-of-the-deep.png", difficulty: "medium", type: "ability" },
+            { id: "crystallised-fangs-venom", name: "Crystallised Fang's Venom", img: "rotmg sheet/wh/crystallised-fangs-venom.png", difficulty: "hard", type: "ability" },
+            { id: "blue-beehemoth-quiver", name: "Blue Beehemoth Quiver", img: "rotmg sheet/wh/blue-beehemoth-quiver.png", difficulty: "medium", type: "ability" },
+            { id: "red-beehemoth-quiver", name: "Red Beehemoth Quiver", img: "rotmg sheet/wh/red-beehemoth-quiver.png", difficulty: "medium", type: "ability" },
+            { id: "yellow-beehemoth-quiver", name: "Yellow Beehemoth Quiver", img: "rotmg sheet/wh/yellow-beehemoth-quiver.png", difficulty: "medium", type: "ability" },
+            { id: "deadly-keg", name: "Deadly Keg", img: "rotmg sheet/wh/new-deadly-keg.png", difficulty: "medium", type: "ability" },
+            { id: "mighty-stein", name: "Mighty Stein", img: "rotmg sheet/wh/new-mighty-stein.png", difficulty: "medium", type: "ring" },
+            { id: "greaterhosen", name: "Greaterhosen", img: "rotmg sheet/wh/new-greaterhosen.png", difficulty: "medium", type: "armor" }
         ]
     },
     {
@@ -102,7 +109,8 @@ const data = [
             { id: "wand-of-the-bulwark", name: "Wand of the Bulwark", img: "rotmg sheet/wh/wotb.png", difficulty: "easy", type: "weapon" },
             { id: "snake-charmer-pungi", name: "Snake Charmer Pungi", img: "rotmg sheet/wh/sncp.png", difficulty: "easy", type: "ability" },
             { id: "snakeskin-armor", name: "Snakeskin Armor", img: "rotmg sheet/wh/snar.png", difficulty: "easy", type: "armor" },
-            { id: "snake-eye-ring", name: "Snake Eye Ring", img: "rotmg sheet/wh/sner.png", difficulty: "easy", type: "ring" }
+            { id: "snake-eye-ring", name: "Snake Eye Ring", img: "rotmg sheet/wh/sner.png", difficulty: "easy", type: "ring" },
+            { id: "snakeskin-shield", name: "Snakeskin Shield", img: "rotmg sheet/wh/snakeskin-shield.png", difficulty: "easy", type: "ability" }
         ]
     },
     {
@@ -131,7 +139,8 @@ const data = [
         items: [
             { id: "arcane-rapier", name: "Arcane Rapier", img: "rotmg sheet/wh/arra.png", difficulty: "easy", type: "weapon" },
             { id: "amber-encrusted-helmet", name: "Amber Encrusted Helmet", img: "rotmg sheet/wh/ameh.png", difficulty: "easy", type: "ability" },
-            { id: "sandstone-seal", name: "Sandstone Seal", img: "rotmg sheet/wh/sase.png", difficulty: "easy", type: "ability" }
+            { id: "sandstone-seal", name: "Sandstone Seal", img: "rotmg sheet/wh/sase.png", difficulty: "easy", type: "ability" },
+            { id: "titans-heart", name: "Titan's Heart", img: "rotmg sheet/wh/titans-heart.png", difficulty: "easy", type: "ability" }
         ]
     },
     {
@@ -339,7 +348,8 @@ const data = [
         graves: 5.5,
         items: [
             { id: "pirate-kings-cutlass", name: "Pirate King's Cutlass", img: "rotmg sheet/wh/pikc.png", difficulty: "medium", type: "weapon" },
-            { id: "wavecrest-concertina", name: "Wavecrest Concertina", img: "rotmg sheet/wh/waco.png", difficulty: "medium", type: "ability" }
+            { id: "wavecrest-concertina", name: "Wavecrest Concertina", img: "rotmg sheet/wh/waco.png", difficulty: "medium", type: "ability" },
+            { id: "big-berdtha", name: "Big Berdtha", img: "rotmg sheet/wh/big-berdtha.png", difficulty: "medium", type: "weapon" }
         ]
     },
     {
@@ -380,10 +390,7 @@ const data = [
             { id: "tipsy-topper", name: "Tipsy Topper", img: "rotmg sheet/wh/tito.png", difficulty: "medium", type: "ability" },
             { id: "double-vision-darts", name: "Double Vision Darts", img: "rotmg sheet/wh/dovd.png", difficulty: "medium", type: "ability" },
             { id: "cask-corslet", name: "Cask Corslet", img: "rotmg sheet/wh/caco.png", difficulty: "medium", type: "armor" },
-            { id: "brewers-bangle", name: "Brewer's Bangle", img: "rotmg sheet/wh/brba.png", difficulty: "medium", type: "ring" },
-            { id: "deadly-keg", name: "Deadly Keg", img: "rotmg sheet/wh/new-deadly-keg.png", difficulty: "medium", type: "ability" },
-            { id: "greaterhosen", name: "Greaterhosen", img: "rotmg sheet/wh/new-greaterhosen.png", difficulty: "medium", type: "armor" },
-            { id: "mighty-stein", name: "Mighty Stein", img: "rotmg sheet/wh/new-mighty-stein.png", difficulty: "medium", type: "ring" }
+            { id: "brewers-bangle", name: "Brewer's Bangle", img: "rotmg sheet/wh/brba.png", difficulty: "medium", type: "ring" }
         ]
     },
     {
@@ -459,6 +466,21 @@ const data = [
         ]
     },
     {
+        dungeon: "Mad God Mayhem",
+        bossImg: "rotmg sheet/dung/mad-god-mayhem.gif",
+        graves: 6,
+        items: [
+            { id: "silexs-hammer", name: "Silex's Hammer", img: "rotmg sheet/wh/silexs-hammer.png", difficulty: "medium", type: "weapon" },
+            { id: "krathana", name: "Krathana", img: "rotmg sheet/wh/krathana.png", difficulty: "medium", type: "weapon" },
+            { id: "toy-knife", name: "Toy Knife", img: "rotmg sheet/wh/toy-knife.png", difficulty: "medium", type: "weapon" },
+            { id: "precisely-calibrated-stringstick", name: "Precisely Calibrated Stringstick", img: "rotmg sheet/wh/precisely-calibrated-stringstick.png", difficulty: "medium", type: "weapon" },
+            { id: "unstable-anomaly", name: "Unstable Anomaly", img: "rotmg sheet/wh/unstable-anomaly.png", difficulty: "medium", type: "weapon" },
+            { id: "random-spell-extraction-device", name: "Random Spell Extraction Device", img: "rotmg sheet/wh/random-spell-extraction-device.png", difficulty: "medium", type: "ability" },
+            { id: "lethargic-sentience", name: "Lethargic Sentience", img: "rotmg sheet/wh/lethargic-sentience.png", difficulty: "medium", type: "ability" },
+            { id: "barely-attuned-magic-thingy", name: "Barely Attuned Magic Thingy", img: "rotmg sheet/wh/barely-attuned-magic-thingy.png", difficulty: "medium", type: "ring" }
+        ]
+    },
+    {
         dungeon: "Secluded Thicket",
         bossImg: "rotmg sheet/dung/seth.png",
         graves: 6.5,
@@ -505,7 +527,10 @@ const data = [
             { id: "swarmlords-sigil", name: "Swarmlord's Sigil", img: "rotmg sheet/wh/swsi.png", difficulty: "exalt", type: "ability" },
             { id: "hivemaster-helm", name: "Hivemaster Helm", img: "rotmg sheet/wh/hihe.png", difficulty: "exalt", type: "ability" },
             { id: "hivemind-mace", name: "Hivemind Mace", img: "rotmg sheet/wh/hima.png", difficulty: "exalt", type: "ability" },
-            { id: "beekeepers-flamethrower", name: "Beekeeper's Flamethrower", img: "rotmg sheet/wh/befl.png", difficulty: "exalt", type: "weapon" }
+            { id: "beekeepers-flamethrower", name: "Beekeeper's Flamethrower", img: "rotmg sheet/wh/befl.png", difficulty: "exalt", type: "weapon" },
+            { id: "blue-beehemoth-armor", name: "Blue Beehemoth Armor", img: "rotmg sheet/wh/blue-beehemoth-armor.png", difficulty: "exalt", type: "armor" },
+            { id: "red-beehemoth-armor", name: "Red Beehemoth Armor", img: "rotmg sheet/wh/red-beehemoth-armor.png", difficulty: "exalt", type: "armor" },
+            { id: "yellow-beehemoth-armor", name: "Yellow Beehemoth Armor", img: "rotmg sheet/wh/yellow-beehemoth-armor.png", difficulty: "exalt", type: "armor" }
         ]
     },
     {
@@ -679,7 +704,13 @@ const data = [
             { id: "hanagasaku", name: "Hanagasaku", img: "rotmg sheet/wh/hana.png", difficulty: "medium", type: "ability" },
             { id: "gem-of-tenderness", name: "Gem of Tenderness", img: "rotmg sheet/wh/gem-of-tenderness.png", difficulty: "medium", type: "ring" },
             { id: "gem-of-adoration", name: "Gem of Adoration", img: "rotmg sheet/wh/gem-of-adoration.png", difficulty: "medium", type: "ring" },
-            { id: "soulful-affection", name: "Soulful Affection", img: "rotmg sheet/wh/soulful-affection.png", difficulty: "medium", type: "ring" }
+            { id: "soulful-affection", name: "Soulful Affection", img: "rotmg sheet/wh/soulful-affection.png", difficulty: "medium", type: "ring" },
+            { id: "heartfind-dagger", name: "Heartfind Dagger", img: "rotmg sheet/wh/heartfind-dagger.png", difficulty: "medium", type: "weapon" },
+            { id: "cupids-bow", name: "Cupid's Bow", img: "rotmg sheet/wh/cupids-bow.png", difficulty: "medium", type: "weapon" },
+            { id: "staff-of-adoration", name: "Staff of Adoration", img: "rotmg sheet/wh/staff-of-adoration.png", difficulty: "medium", type: "weapon" },
+            { id: "wand-of-budding-romance", name: "Wand of Budding Romance", img: "rotmg sheet/wh/wand-of-budding-romance.png", difficulty: "medium", type: "weapon" },
+            { id: "vinesword", name: "Vinesword", img: "rotmg sheet/wh/vinesword.png", difficulty: "medium", type: "weapon" },
+            { id: "diamond-bladed-katana", name: "Diamond-Bladed Katana", img: "rotmg sheet/wh/diamond-bladed-katana.png", difficulty: "medium", type: "weapon" }
         ]
     },
     {

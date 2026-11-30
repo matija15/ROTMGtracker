@@ -80,7 +80,10 @@ const data = [
             { id: "evolutionary-records-s", name: "Evolutionary Records", img: "rotmg sheet/sh/evolutionary-records.png", difficulty: "medium", type: "ability" },
             { id: "pollen-incendiary-s", name: "Pollen Incendiary", img: "rotmg sheet/sh/pollen-incendiary.png", difficulty: "medium", type: "ability" },
             { id: "runes-of-knowledge-s", name: "Runes of Knowledge", img: "rotmg sheet/sh/runes-of-knowledge.png", difficulty: "medium", type: "ability" },
-            { id: "cloak-of-the-deep-s", name: "Cloak of the Deep", img: "rotmg sheet/sh/cloak-of-the-deep.png", difficulty: "medium", type: "ability" }
+            { id: "cloak-of-the-deep-s", name: "Cloak of the Deep", img: "rotmg sheet/sh/cloak-of-the-deep.png", difficulty: "medium", type: "ability" },
+            { id: "deadly-keg-s", name: "Deadly Keg", img: "rotmg sheet/sh/new-deadly-keg.png", difficulty: "medium", type: "ability" },
+            { id: "mighty-stein-s", name: "Mighty Stein", img: "rotmg sheet/sh/new-mighty-stein.png", difficulty: "medium", type: "ring" },
+            { id: "greaterhosen-s", name: "Greaterhosen", img: "rotmg sheet/sh/new-greaterhosen.png", difficulty: "medium", type: "armor" }
         ]
     },
     {
@@ -334,10 +337,7 @@ const data = [
             { id: "tipsy-topper-s", name: "Tipsy Topper", img: "rotmg sheet/sh/tito.png", difficulty: "medium", type: "ability" },
             { id: "double-vision-darts-s", name: "Double Vision Darts", img: "rotmg sheet/sh/dovd.png", difficulty: "medium", type: "ability" },
             { id: "cask-corslet-s", name: "Cask Corslet", img: "rotmg sheet/sh/caco.png", difficulty: "medium", type: "armor" },
-            { id: "brewer-bangle-s", name: "Brewer's Bangle", img: "rotmg sheet/sh/brba.png", difficulty: "medium", type: "ring" },
-            { id: "deadly-keg-s", name: "Deadly Keg", img: "rotmg sheet/sh/new-deadly-keg.png", difficulty: "medium", type: "ability" },
-            { id: "greaterhosen-s", name: "Greaterhosen", img: "rotmg sheet/sh/new-greaterhosen.png", difficulty: "medium", type: "armor" },
-            { id: "mighty-stein-s", name: "Mighty Stein", img: "rotmg sheet/sh/new-mighty-stein.png", difficulty: "medium", type: "ring" }
+            { id: "brewer-bangle-s", name: "Brewer's Bangle", img: "rotmg sheet/sh/brba.png", difficulty: "medium", type: "ring" }
         ]
     },
     {
