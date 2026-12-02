@@ -861,6 +861,16 @@ const data = [
             { id: "skeds-padding", name: "Primal Padding", img: "rotmg sheet/st/skeds/padding.png", location: "Event", class: "druid", type: "armor", dungeonImg: "rotmg sheet/dung/event.png" },
             { id: "skeds-fossil", name: "Stor Fossil", img: "rotmg sheet/st/skeds/fossil.png", location: "Event", class: "druid", type: "ring", dungeonImg: "rotmg sheet/dung/event.png" }
         ]
+    },
+    {
+        dungeon: "Timekeeper Mystic Set",
+        bossImg: "rotmg sheet/st/timms/boss.png",
+        items: [
+            { id: "timms-staff", name: "Staff of Rich History", img: "rotmg sheet/st/timms/staff.png", location: "Event", class: "mystic", type: "weapon", dungeonImg: "rotmg sheet/dung/event.png" },
+            { id: "timms-hourglass", name: "Entrancing Hourglass", img: "rotmg sheet/st/timms/hourglass.png", location: "Event", class: "mystic", type: "ability", dungeonImg: "rotmg sheet/dung/event.png" },
+            { id: "timms-blouse", name: "Traditional Blouse", img: "rotmg sheet/st/timms/blouse.png", location: "Event", class: "mystic", type: "armor", dungeonImg: "rotmg sheet/dung/event.png" },
+            { id: "timms-pocketwatch", name: "Bronze Pocketwatch", img: "rotmg sheet/st/timms/pocketwatch.png", location: "Event", class: "mystic", type: "ring", dungeonImg: "rotmg sheet/dung/event.png" }
+        ]
     }
 ];
 

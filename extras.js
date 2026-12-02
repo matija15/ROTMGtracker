@@ -7,6 +7,7 @@
 //  - Share: copies a short progress line for Discord
 //  - Keeps the hover tooltip on screen + hides it on phones when scrolling
 //  - Remembers your filters and search between visits
+//  - Wishlist: pin the items you're hunting (shown under the progress bar)
 // =====================================================================
 (function () {
     const PAGE_NAME = (document.querySelector('.nav-btn.active') || {}).textContent || 'Tracker';
@@ -271,7 +272,8 @@
             site: 'rotmgtracker.com',
             version: 1,
             saved: new Date().toISOString(),
-            progress: progress
+            progress: progress,
+            wishlist: getWishlist()
         };
         const blob = new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' });
         const a = document.createElement('a');
@@ -305,6 +307,7 @@
             Object.keys(backup.progress).forEach(k => {
                 if (backup.progress[k] === true) localStorage.setItem(k, 'true');
             });
+            if (Array.isArray(backup.wishlist)) saveWishlist(backup.wishlist);
             location.reload();
         };
         reader.readAsText(file);
@@ -426,12 +429,219 @@
         }
     }
 
+    // ---------- 6. WISHLIST ----------
+    // Pin up to 15 items you're hunting. Shared by all pages, saved under "ui:wishlist".
+    // Pin with the "★ Wishlist" button (then click items) or right-click an item.
+    const WISH_KEY = 'ui:wishlist';
+    const WISH_MAX = 15;
+    const activeNav = document.querySelector('.nav-btn.active');
+    const PAGE_FILE = activeNav ? activeNav.getAttribute('href') : '';
+    const hasTracker = typeof data !== 'undefined' && Array.isArray(data) && document.getElementById('tracker-grid');
+
+    function getWishlist() {
+        try {
+            const list = JSON.parse(localStorage.getItem(WISH_KEY) || '[]');
+            return Array.isArray(list) ? list.filter(w => w && w.id) : [];
+        } catch (e) { return []; }
+    }
+    function saveWishlist(list) {
+        try { localStorage.setItem(WISH_KEY, JSON.stringify(list.slice(0, WISH_MAX))); } catch (e) { /* ignore */ }
+    }
+
+    // item id -> { item, section } for this page
+    const itemInfo = new Map();
+    if (hasTracker) {
+        data.forEach(section => section.items.forEach(item => itemInfo.set(item.id, { item, section })));
+    }
+    function spriteFor(id) {
+        return (typeof itemElementMap !== 'undefined' && itemElementMap.get) ? itemElementMap.get(id) : null;
+    }
+
+    function makeEntry(id) {
+        const info = itemInfo.get(id);
+        if (!info) return null;
+        return {
+            id,
+            name: info.item.name,
+            img: info.item.img,
+            where: info.item.location || info.section.dungeon,
+            page: PAGE_FILE,
+            pageName: PAGE_NAME.trim()
+        };
+    }
+
+    function toggleWish(id) {
+        let list = getWishlist();
+        const i = list.findIndex(w => w.id === id);
+        if (i >= 0) {
+            list.splice(i, 1);
+            toast('Removed from your wishlist');
+        } else {
+            if (localStorage.getItem(id) === 'true') { toast('You already have this one!'); return; }
+            if (list.length >= WISH_MAX) { toast('Wishlist is full (' + WISH_MAX + ' items)'); return; }
+            const entry = makeEntry(id);
+            if (!entry) return;
+            list.push(entry);
+            toast('★ Added ' + entry.name + ' to your wishlist');
+            countEvent('wishlist-add', true);
+        }
+        saveWishlist(list);
+        renderWishlist();
+    }
+
+    function flashItem(el) {
+        if (!el) return;
+        // make sure filters don't hide it
+        const card = el.closest('.section-card');
+        if (el.style.display === 'none' || (card && card.style.display === 'none')) {
+            const search = document.getElementById('search-bar');
+            if (search) { search.value = ''; search.dispatchEvent(new Event('input')); }
+            const missing = document.getElementById('missing-filter');
+            if (missing && missing.checked) { missing.checked = false; missing.dispatchEvent(new Event('change')); }
+            ['type-filter', 'difficulty-filter'].forEach(fid => {
+                const f = document.getElementById(fid);
+                if (f && f.value !== 'all') { f.value = 'all'; f.dispatchEvent(new Event('change')); }
+            });
+        }
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.remove('wish-flash');
+        void el.offsetWidth;
+        el.classList.add('wish-flash');
+        setTimeout(() => el.classList.remove('wish-flash'), 2200);
+    }
+
+    function renderWishlist() {
+        if (!hasTracker) return;
+        let list = getWishlist();
+
+        // Mark pinned sprites on this page
+        itemInfo.forEach((_, id) => {
+            const el = spriteFor(id);
+            if (el) el.classList.toggle('wished', list.some(w => w.id === id));
+        });
+
+        let panel = document.getElementById('wishlist-panel');
+        if (!panel) {
+            panel = document.createElement('div');
+            panel.id = 'wishlist-panel';
+            const anchor = document.getElementById('sets-complete-label') || document.getElementById('progress-label');
+            anchor.insertAdjacentElement('afterend', panel);
+        }
+        const mode = document.body.classList.contains('wish-mode');
+        panel.hidden = !list.length && !mode;
+        if (panel.hidden) { panel.innerHTML = ''; return; }
+
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        panel.innerHTML =
+            '<div class="wl-head"><span class="wl-title">★ Wishlist</span>' +
+            '<span class="wl-count">' + list.length + ' / ' + WISH_MAX + '</span>' +
+            (mode ? '<span class="wl-hint">Click items to pin or unpin them. Press <b>Done</b> when finished.</span>'
+                  : '<span class="wl-hint">Right-click any item (or use ★ Wishlist) to pin it</span>') +
+            '</div>' +
+            (list.length ? '<div class="wl-items">' + list.map(w => {
+                const here = w.page === PAGE_FILE;
+                return '<div class="wl-item" data-id="' + esc(w.id) + '" data-page="' + esc(w.page) + '" title="' + (here ? 'Show it' : 'Open ' + esc(w.pageName)) + '">' +
+                    '<img src="' + esc(w.img) + '" alt="">' +
+                    '<div class="wl-text"><div class="wl-name">' + esc(w.name) + '</div>' +
+                    '<div class="wl-where">' + esc(w.where) + (here ? '' : ' · <span class="wl-page">' + esc(w.pageName) + '</span>') + '</div></div>' +
+                    '<button class="wl-remove" type="button" title="Remove" aria-label="Remove">×</button></div>';
+            }).join('') + '</div>'
+            : '<div class="wl-empty">Nothing pinned yet — click the items you\'re hunting.</div>');
+    }
+
+    function setupWishlist() {
+        if (!hasTracker) return;
+
+        // Drop anything already obtained (e.g. ticked on another device / backup)
+        const before = getWishlist();
+        const cleaned = before.filter(w => localStorage.getItem(w.id) !== 'true');
+        if (cleaned.length !== before.length) saveWishlist(cleaned);
+
+        // Toolbar button
+        const resetBtn = document.getElementById('reset-btn');
+        if (resetBtn) {
+            const b = document.createElement('button');
+            b.id = 'wish-btn'; b.className = 'tool-btn'; b.type = 'button';
+            b.textContent = '★ Wishlist';
+            b.title = 'Pin the items you are hunting';
+            resetBtn.insertAdjacentElement('beforebegin', b);
+            b.addEventListener('click', () => {
+                const on = document.body.classList.toggle('wish-mode');
+                b.textContent = on ? '✓ Done' : '★ Wishlist';
+                b.classList.toggle('active', on);
+                renderWishlist();
+                if (on) toast('Click the items you want to pin');
+            });
+        }
+
+        // In pin mode, clicks pin instead of ticking (runs before the page's own click)
+        window.addEventListener('click', e => {
+            if (!document.body.classList.contains('wish-mode')) return;
+            const t = e.target;
+            if (t.classList && t.classList.contains('item-sprite')) {
+                e.stopPropagation();
+                e.preventDefault();
+                const id = [...itemInfo.keys()].find(k => spriteFor(k) === t);
+                if (id) toggleWish(id);
+            }
+        }, true);
+
+        // Right-click shortcut
+        document.addEventListener('contextmenu', e => {
+            const t = e.target;
+            if (!(t.classList && t.classList.contains('item-sprite'))) return;
+            const id = [...itemInfo.keys()].find(k => spriteFor(k) === t);
+            if (!id) return;
+            e.preventDefault();
+            toggleWish(id);
+        });
+
+        // Ticked a pinned item? Celebrate and remove it
+        document.addEventListener('click', e => {
+            const t = e.target;
+            if (!(t.classList && t.classList.contains('item-sprite') && t.classList.contains('obtained'))) return;
+            const list = getWishlist();
+            const hit = list.find(w => spriteFor(w.id) === t);
+            if (!hit) return;
+            saveWishlist(list.filter(w => w.id !== hit.id));
+            renderWishlist();
+            toast('🎉 You got ' + hit.name + '! Removed from your wishlist');
+            countEvent('wishlist-got', false);
+        });
+
+        // Panel clicks
+        document.addEventListener('click', e => {
+            const card = e.target.closest && e.target.closest('.wl-item');
+            if (!card) return;
+            const id = card.getAttribute('data-id');
+            if (e.target.classList.contains('wl-remove')) {
+                saveWishlist(getWishlist().filter(w => w.id !== id));
+                renderWishlist();
+                return;
+            }
+            const page = card.getAttribute('data-page');
+            if (page && page !== PAGE_FILE) location.href = page + '#wish=' + encodeURIComponent(id);
+            else flashItem(spriteFor(id));
+        });
+
+        renderWishlist();
+
+        // Came from another page's wishlist?
+        const m = location.hash.match(/^#wish=(.+)$/);
+        if (m) {
+            const el = spriteFor(decodeURIComponent(m[1]));
+            history.replaceState(null, '', location.pathname + location.search);
+            setTimeout(() => flashItem(el), 300);
+        }
+    }
+
     // ---------- START ----------
     function start() {
         setupCards();
         refreshCounts();
         addToolbar();
         rememberFilters();
+        setupWishlist();
         loadCounter();
         countReturning();
     }

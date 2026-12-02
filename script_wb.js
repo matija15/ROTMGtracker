@@ -101,7 +101,11 @@ const data = [
             { id: "greaterhosen", name: "Greaterhosen", img: "rotmg sheet/wh/new-greaterhosen.png", difficulty: "medium", type: "armor" },
             { id: "cloak-of-bloody-surprises", name: "Cloak of Bloody Surprises", img: "rotmg sheet/wh/cloak-of-bloody-surprises.png", difficulty: "medium", type: "ability" },
             { id: "incubation-mace", name: "Incubation Mace", img: "rotmg sheet/wh/incubation-mace.png", difficulty: "medium", type: "weapon" },
-            { id: "vitamine-buster", name: "Vitamine Buster", img: "rotmg sheet/wh/vitamine-buster.png", difficulty: "medium", type: "ability" }
+            { id: "vitamine-buster", name: "Vitamine Buster", img: "rotmg sheet/wh/vitamine-buster.png", difficulty: "medium", type: "ability" },
+            { id: "rectangular-prism", name: "Rectangular Prism", img: "rotmg sheet/wh/rectangular-prism.png", difficulty: "medium", type: "ability" },
+            { id: "fossilized-skull", name: "Fossilized Skull", img: "rotmg sheet/wh/fossilized-skull.png", difficulty: "medium", type: "ability" },
+            { id: "skeletal-sigilpede", name: "Skeletal Sigilpede", img: "rotmg sheet/wh/skeletal-sigilpede.png", difficulty: "medium", type: "ability" },
+            { id: "ravenous-wand", name: "Ravenous Wand", img: "rotmg sheet/wh/ravenous-wand.png", difficulty: "medium", type: "weapon" }
         ]
     },
     {
@@ -494,6 +498,25 @@ const data = [
             { id: "random-spell-extraction-device", name: "Random Spell Extraction Device", img: "rotmg sheet/wh/random-spell-extraction-device.png", difficulty: "medium", type: "ability" },
             { id: "lethargic-sentience", name: "Lethargic Sentience", img: "rotmg sheet/wh/lethargic-sentience.png", difficulty: "medium", type: "ability" },
             { id: "barely-attuned-magic-thingy", name: "Barely Attuned Magic Thingy", img: "rotmg sheet/wh/barely-attuned-magic-thingy.png", difficulty: "medium", type: "ring" }
+        ]
+    },
+    {
+        dungeon: "Echoes of the Past",
+        bossImg: "rotmg sheet/dung/echoes-of-the-past.png",
+        graves: 6,
+        items: [
+            { id: "venerable-ancient-stone-sword", name: "Venerable Ancient Stone Sword", img: "rotmg sheet/wh/venerable-ancient-stone-sword.png", difficulty: "hard", type: "weapon" },
+            { id: "venerable-spirit-dagger", name: "Venerable Spirit Dagger", img: "rotmg sheet/wh/venerable-spirit-dagger.png", difficulty: "hard", type: "weapon" },
+            { id: "venerable-doom-bow", name: "Venerable Doom Bow", img: "rotmg sheet/wh/venerable-doom-bow.png", difficulty: "hard", type: "weapon" },
+            { id: "venerable-staff-of-the-crystal-serpent", name: "Venerable Staff of the Crystal Serpent", img: "rotmg sheet/wh/venerable-staff-of-the-crystal-serpent.png", difficulty: "hard", type: "weapon" },
+            { id: "venerable-crystal-wand", name: "Venerable Crystal Wand", img: "rotmg sheet/wh/venerable-crystal-wand.png", difficulty: "hard", type: "weapon" },
+            { id: "venerable-doku-no-ken", name: "Venerable Doku No Ken", img: "rotmg sheet/wh/venerable-doku-no-ken.png", difficulty: "hard", type: "weapon" },
+            { id: "venerable-resurrected-warriors-armor", name: "Venerable Resurrected Warrior's Armor", img: "rotmg sheet/wh/venerable-resurrected-warriors-armor.png", difficulty: "hard", type: "armor" },
+            { id: "venerable-coral-silk-armor", name: "Venerable Coral Silk Armor", img: "rotmg sheet/wh/venerable-coral-silk-armor.png", difficulty: "hard", type: "armor" },
+            { id: "venerable-robe-of-the-mad-scientist", name: "Venerable Robe of the Mad Scientist", img: "rotmg sheet/wh/venerable-robe-of-the-mad-scientist.png", difficulty: "hard", type: "armor" },
+            { id: "venerable-ring-of-the-pyramid", name: "Venerable Ring of the Pyramid", img: "rotmg sheet/wh/venerable-ring-of-the-pyramid.png", difficulty: "hard", type: "ring" },
+            { id: "venerable-ring-of-the-nile", name: "Venerable Ring of the Nile", img: "rotmg sheet/wh/venerable-ring-of-the-nile.png", difficulty: "hard", type: "ring" },
+            { id: "venerable-ring-of-the-sphinx", name: "Venerable Ring of the Sphinx", img: "rotmg sheet/wh/venerable-ring-of-the-sphinx.png", difficulty: "hard", type: "ring" }
         ]
     },
     {
@@ -922,7 +945,10 @@ const data = [
             { id: "divinity", name: "Divinity", img: "rotmg sheet/wh/divi.png", difficulty: "exalt", type: "weapon" },
             { id: "oryxs-escutcheon", name: "Oryx's Escutcheon", img: "rotmg sheet/wh/ores.png", difficulty: "exalt", type: "ability" },
             { id: "gladiator-guard", name: "Gladiator Guard", img: "rotmg sheet/wh/glgu.png", difficulty: "exalt", type: "armor" },
-            { id: "exalted-gods-horn", name: "Exalted God's Horn", img: "rotmg sheet/wh/exgh.png", difficulty: "exalt", type: "ring" }
+            { id: "exalted-gods-horn", name: "Exalted God's Horn", img: "rotmg sheet/wh/exgh.png", difficulty: "exalt", type: "ring" },
+            { id: "chicken-leg-of-doom", name: "Chicken Leg of Doom", img: "rotmg sheet/wh/chicken-leg-of-doom.png", difficulty: "exalt", type: "weapon" },
+            { id: "anatis-staff", name: "Anatis Staff", img: "rotmg sheet/wh/anatis-staff.png", difficulty: "exalt", type: "weapon" },
+            { id: "apocalypse-feather", name: "Apocalypse Feather", img: "rotmg sheet/wh/apocalypse-feather.png", difficulty: "exalt", type: "weapon" }
         ]
     }
 ];

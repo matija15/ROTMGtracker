@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RotMG Bag Simulator – Open Bags, Hunt Whites & Shinies | ROTMG Tracker</title>
+    <meta name="description" content="Pick a Realm of the Mad God dungeon and spin for bags like a CS:GO case. Watch white bags and shinies drop. Just for fun, rates are made up.">
+    <link rel="canonical" href="https://rotmgtracker.com/sim">
+    <meta name="theme-color" content="#121212">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ROTMG Tracker">
+    <meta property="og:title" content="RotMG White Bag Simulator">
+    <meta property="og:description" content="Run any dungeon 1000 times and see how many white bags you get.">
+    <meta property="og:url" content="https://rotmgtracker.com/sim">
+    <meta property="og:image" content="https://rotmgtracker.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="rotmg sheet/whbaic.png">
+</head>
+<body class="game-page">
+    <h1 class="visually-hidden">RotMG Bag Simulator</h1>
+
+    <div class="game-links game-links-top">
+            <a class="game-link" href="daily.html">Daily Guess</a>
+            <a class="game-link active" href="sim.html">Bag Sim</a>
+    </div>
+
+    <div class="page-nav">
+        <a class="nav-btn" href="index.html">ST Sets</a>
+        <a class="nav-btn" href="shiny.html">Shiny</a>
+        <a class="nav-btn" href="whitebags.html">White Bags</a>
+    </div>
+
+    <main class="sim-wrap">
+        <div class="dg-title">
+            <h2>Bag Simulator</h2>
+        </div>
+
+        <div class="sim-top">
+            <div class="sim-dungeon">
+                <img id="sim-boss" src="rotmg sheet/whbaic.png" alt="">
+                <div class="sim-dungeon-info">
+                    <select id="sim-select" aria-label="Pick a dungeon"></select>
+                    <div id="sim-dungeon-meta" class="sim-meta"></div>
+                    <div id="sim-pool" class="sim-pool"></div>
+                </div>
+            </div>
+            <div class="sim-buttons">
+                <button type="button" class="sim-run sim-open" id="sim-open">🎰 Open</button>
+                <button type="button" id="sim-random" class="tool-btn">🎲 Random</button>
+                <button type="button" id="sim-sound" class="tool-btn">🔊 Sound on</button>
+            </div>
+        </div>
+
+        <div class="sim-auto">
+            <span class="sim-auto-title">Auto spin</span>
+            <select id="auto-count" aria-label="How many spins">
+                <option value="10">10</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="0">∞</option>
+            </select>
+            <select id="auto-speed" aria-label="Spin speed">
+                <option value="normal">Normal</option>
+                <option value="fast" selected>Fast</option>
+            </select>
+            <button type="button" id="auto-btn" class="sim-auto-btn">▶ Start</button>
+            <span id="auto-status" class="sim-auto-status"></span>
+        </div>
+
+        <div id="sim-stage" class="sim-stage">
+            <div class="sim-stage-empty">Press <b>Open</b> to spin</div>
+        </div>
+
+        <div class="sim-luckbar">
+            <div class="sim-pity">
+                <div class="sim-pity-label">Pity meter <span id="pity-text"></span></div>
+                <div class="sim-pity-bar"><div id="pity-fill"></div></div>
+            </div>
+            <button type="button" id="boost-btn" class="sim-boost">🍀 Loot Boost</button>
+        </div>
+
+        <div id="sim-bagcounts" class="sim-bagcounts"></div>
+
+        <div class="sim-panels">
+            <div class="sim-panel">
+                <div class="sim-panel-head">Your luck <button type="button" id="sim-reset" class="sim-mini">Reset</button></div>
+                <div class="sim-stats">
+                    <div><b id="st-runs">0</b>Runs</div>
+                    <div><b id="st-whites">0</b>UT drops</div>
+                    <div><b id="st-st">0</b>ST pieces</div>
+                    <div><b id="st-shinies">0</b>Shinies</div>
+                    <div><b id="st-dry">0</b>Runs since last UT</div>
+                    <div><b id="st-worst">0</b>Longest dry streak</div>
+                </div>
+                <div id="sim-best" class="sim-best"></div>
+            </div>
+            <div class="sim-panel">
+                <div class="sim-panel-head">Sim collection</div>
+                <div id="sim-collection" class="sim-collection"></div>
+                <div id="sim-loot" class="sim-loot"><span class="sim-muted">Nothing yet.</span></div>
+            </div>
+        </div>
+
+        <p class="sim-note">Just for fun: drop rates are made up.</p>
+        <p id="dg-error" class="dg-error" hidden></p>
+    </main>
+
+    <div id="toast"></div>
+
+    <footer style="margin-top: 50px; padding: 20px; border-top: 1px solid #c8a951; text-align: center; background: rgba(0,0,0,0.3);">
+        <div style="margin-bottom: 15px;">
+            <p style="color: #c8a951; font-weight: bold;">Enjoying the tracker?</p>
+            <a href="https://buymeacoffee.com/malimate" target="_blank" rel="noopener"
+               style="background: #ffc439; color: black; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">
+                Support the Project (Buy Me a Coffee)
+            </a>
+        </div>
+        <div>
+            <p style="font-size: 14px;">Have ideas or found a bug?</p>
+            <a href="mailto:rotmgtracker1@gmail.com?subject=RotMG Tracker Idea" style="color: #00ffcc;">
+                Send me an Email
+            </a>
+        </div>
+        <p style="font-size: 11px; color: #666; margin-top: 20px;">
+            Fan-made tracker. Not affiliated with DECA Games or Realm of the Mad God. Item sprites belong to their owners.
+        </p>
+    </footer>
+
+    <script src="data-loader.js"></script>
+    <script src="sim.js"></script>
+    <script src="extras.js"></script>
+</body>
+</html>

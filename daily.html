@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RotMG Daily Guess – Guess Today's Mystery Item | ROTMG Tracker</title>
+    <meta name="description" content="A new Realm of the Mad God item every day. Guess the mystery UT from its dungeon, type and difficulty, then share your score with friends.">
+    <link rel="canonical" href="https://rotmgtracker.com/daily">
+    <meta name="theme-color" content="#121212">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ROTMG Tracker">
+    <meta property="og:title" content="RotMG Daily Guess – Guess Today's Mystery Item">
+    <meta property="og:description" content="A new Realm of the Mad God item every day. Can you guess it in 8 tries?">
+    <meta property="og:url" content="https://rotmgtracker.com/daily">
+    <meta property="og:image" content="https://rotmgtracker.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="rotmg sheet/whbaic.png">
+</head>
+<body class="game-page">
+    <h1 class="visually-hidden">RotMG Daily Guess</h1>
+
+    <div class="game-links game-links-top">
+            <a class="game-link active" href="daily.html">Daily Guess</a>
+            <a class="game-link" href="sim.html">Bag Sim</a>
+    </div>
+
+    <div class="page-nav">
+        <a class="nav-btn" href="index.html">ST Sets</a>
+        <a class="nav-btn" href="shiny.html">Shiny</a>
+        <a class="nav-btn" href="whitebags.html">White Bags</a>
+    </div>
+
+    <main class="dg-wrap">
+        <div class="dg-title">
+            <h2>Daily Guess <span id="dg-number"></span></h2>
+            <p class="dg-sub">Guess today's mystery <b>white bag item</b>. You have <b>8 tries</b>. The picture gets clearer with every guess.</p>
+            <div id="dg-mode-banner" class="dg-banner" hidden>Practice mode — doesn't count for your streak. <button type="button" id="dg-back-daily" class="tool-btn">Back to today's item</button></div>
+        </div>
+
+        <div class="dg-top">
+            <div class="dg-mystery">
+                <canvas id="dg-canvas" width="128" height="128" aria-label="Mystery item"></canvas>
+                <div id="dg-tries" class="dg-tries">8 tries left</div>
+            </div>
+            <div class="dg-legend">
+                <div><span class="dg-chip ok"></span> Correct</div>
+                <div><span class="dg-chip no"></span> Wrong</div>
+                <div><span class="dg-chip near">↑</span> The answer is harder / has more graves</div>
+                <div><span class="dg-chip near">↓</span> The answer is easier / has fewer graves</div>
+                <div id="dg-hint" class="dg-hint" hidden></div>
+            </div>
+        </div>
+
+        <div class="dg-input-row" id="dg-input-row">
+            <div class="dg-search">
+                <input type="text" id="dg-input" placeholder="Type an item name..." autocomplete="off" aria-label="Guess an item">
+                <div id="dg-suggest" class="dg-suggest" hidden></div>
+            </div>
+            <button type="button" id="dg-guess-btn" class="dg-guess-btn">Guess</button>
+        </div>
+
+        <div class="dg-board">
+            <div class="dg-row dg-head">
+                <div>Item</div><div>Dungeon</div><div>Type</div><div>Difficulty</div><div>Graves</div>
+            </div>
+            <div id="dg-rows"></div>
+        </div>
+
+        <div id="dg-result" class="dg-result" hidden></div>
+
+        <div class="dg-bottom">
+            <button type="button" id="dg-stats-btn" class="tool-btn">📊 My stats</button>
+            <button type="button" id="dg-practice-btn" class="tool-btn">🎲 Practice (random item)</button>
+        </div>
+        <p id="dg-error" class="dg-error" hidden></p>
+    </main>
+
+    <div id="dg-modal" class="dg-modal" hidden>
+        <div class="dg-modal-box">
+            <button type="button" class="dg-close" aria-label="Close">×</button>
+            <div id="dg-modal-body"></div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <footer style="margin-top: 50px; padding: 20px; border-top: 1px solid #c8a951; text-align: center; background: rgba(0,0,0,0.3);">
+        <div style="margin-bottom: 15px;">
+            <p style="color: #c8a951; font-weight: bold;">Enjoying the tracker?</p>
+            <a href="https://buymeacoffee.com/malimate" target="_blank" rel="noopener"
+               style="background: #ffc439; color: black; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">
+                Support the Project (Buy Me a Coffee)
+            </a>
+        </div>
+        <div>
+            <p style="font-size: 14px;">Have ideas or found a bug?</p>
+            <a href="mailto:rotmgtracker1@gmail.com?subject=RotMG Tracker Idea" style="color: #00ffcc;">
+                Send me an Email
+            </a>
+        </div>
+        <p style="font-size: 11px; color: #666; margin-top: 20px;">
+            Fan-made tracker. Not affiliated with DECA Games or Realm of the Mad God. Item sprites belong to their owners.
+        </p>
+    </footer>
+
+    <script src="data-loader.js"></script>
+    <script src="daily.js"></script>
+    <script src="extras.js"></script>
+</body>
+</html>
