@@ -122,7 +122,8 @@
             { name: "Greater Potion of Dexterity", img: LOOT_DIR + 'greater-potion-of-dexterity.png' },
             { name: "Greater Potion of Vitality", img: LOOT_DIR + 'greater-potion-of-vitality.png' },
             { name: "Greater Potion of Wisdom", img: LOOT_DIR + 'greater-potion-of-wisdom.png' },
-            { name: "Mystery Stat Pot", img: LOOT_DIR + 'mystery-stat-pot.png' }
+            { name: "Mystery Stat Pot", img: LOOT_DIR + 'mystery-stat-pot.png' },
+            { name: "Elderfrost Heirloom", img: LOOT_DIR + 'elderfrost-heirloom.png', dungeon: "Realm Whites", weight: 1 }
         ],
         red: [
             { name: "Acrobat's Edge", img: LOOT_DIR + 'acrobats-edge.png' },

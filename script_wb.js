@@ -105,7 +105,11 @@ const data = [
             { id: "rectangular-prism", name: "Rectangular Prism", img: "rotmg sheet/wh/rectangular-prism.png", difficulty: "medium", type: "ability" },
             { id: "fossilized-skull", name: "Fossilized Skull", img: "rotmg sheet/wh/fossilized-skull.png", difficulty: "medium", type: "ability" },
             { id: "skeletal-sigilpede", name: "Skeletal Sigilpede", img: "rotmg sheet/wh/skeletal-sigilpede.png", difficulty: "medium", type: "ability" },
-            { id: "ravenous-wand", name: "Ravenous Wand", img: "rotmg sheet/wh/ravenous-wand.png", difficulty: "medium", type: "weapon" }
+            { id: "ravenous-wand", name: "Ravenous Wand", img: "rotmg sheet/wh/ravenous-wand.png", difficulty: "medium", type: "weapon" },
+            { id: "frostfall-rod", name: "Frostfall Rod", img: "rotmg sheet/wh/frostfall-rod.png", difficulty: "medium", type: "weapon" },
+            { id: "frozen-whisper", name: "Frozen Whisper", img: "rotmg sheet/wh/frozen-whisper.png", difficulty: "medium", type: "weapon" },
+            { id: "icebreaker-maul", name: "Icebreaker Maul", img: "rotmg sheet/wh/icebreaker-maul.png", difficulty: "medium", type: "weapon" },
+            { id: "winters-dire-kiss", name: "Winter's Dire Kiss", img: "rotmg sheet/wh/winters-dire-kiss.png", difficulty: "medium", type: "weapon" }
         ]
     },
     {
