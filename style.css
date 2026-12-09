@@ -1294,3 +1294,4 @@ footer a[href*="buymeacoffee"] { display: inline-block; }
 .chest-reveal .item-wrap img:first-child { width: 96px; height: 96px; image-rendering: pixelated; }
 .chest-reveal .item-wrap .rar-ico { height: 22px; right: -8px; bottom: -6px; }
 .chest-reveal p { font-size: 18px; font-weight: bold; }
+.who { color: #8a8a9a; }

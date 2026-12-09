@@ -227,6 +227,34 @@
         { name: "Zodiac Pig", img: "rotmg sheet/pets/farm/Zodiac Pig.png", fam: "Farm" },
         { name: "Zodiac Rat", img: "rotmg sheet/pets/farm/Zodiac Rat.png", fam: "Farm" }
     ];
+    // ---------- class gear rules (like the real game) ----------
+    // [weapon family, ability type, armor type]. Weapon subtypes count as their family
+    // (Dual Blades = dagger, Flails = sword, Longbows = bow, Spellblades = staff, Tachi = katana).
+    const CLASS_GEAR = {
+        Rogue: ['dagger', 'cloak', 'leather'], Archer: ['bow', 'quiver', 'leather'], Wizard: ['staff', 'spell', 'robe'],
+        Priest: ['wand', 'tome', 'robe'], Warrior: ['sword', 'helm', 'heavy'], Knight: ['sword', 'shield', 'heavy'],
+        Paladin: ['sword', 'seal', 'heavy'], Assassin: ['dagger', 'poison', 'leather'], Necromancer: ['staff', 'skull', 'robe'],
+        Huntress: ['bow', 'trap', 'leather'], Mystic: ['staff', 'orb', 'robe'], Trickster: ['dagger', 'prism', 'leather'],
+        Sorcerer: ['wand', 'scepter', 'robe'], Ninja: ['katana', 'star', 'leather'], Samurai: ['katana', 'wakizashi', 'heavy'],
+        Bard: ['bow', 'lute', 'robe'], Summoner: ['wand', 'mace', 'robe'], Kensei: ['katana', 'sheath', 'leather'], Druid: ['wand', null, 'robe']
+    };
+    const KIND_LABEL = { dagger: 'Dagger', sword: 'Sword', bow: 'Bow', staff: 'Staff', wand: 'Wand', katana: 'Katana',
+        cloak: 'Cloak', quiver: 'Quiver', spell: 'Spell', tome: 'Tome', helm: 'Helm', shield: 'Shield', seal: 'Seal', poison: 'Poison',
+        skull: 'Skull', trap: 'Trap', orb: 'Orb', prism: 'Prism', scepter: 'Scepter', star: 'Star', wakizashi: 'Wakizashi', lute: 'Lute',
+        mace: 'Mace', sheath: 'Sheath', leather: 'Leather armor', heavy: 'Heavy armor', robe: 'Robe' };
+    const SLOT_IDX = { weapon: 0, ability: 1, armor: 2 };
+    // Known item types (from item names + RealmEye). Items not listed here can be used by any class.
+    const EQUIP_TYPES = {"Bramble Bow":"bow","Cocoon Quiver":"quiver","Poison Fang Dagger":"dagger","Spider Shuriken":"star","Staff of the Crystal Serpent":"staff","Cracked Crystal Skull":"skull","Robe of the Tlatoani":"robe","Orb of Sweet Demise":"orb","Honey Scepter":"scepter","Dirk of Cronus":"dagger","Crystal Sword":"sword","Crystal Wand":"wand","Ray Katana":"katana","Shield of Ogmur":"shield","Helm of the Juggernaut":"helm","Seal of Blasphemous Prayer":"seal","Orb of Conflict":"orb","Trap of the Vile Spirit":"trap","Quiver of Thunder":"quiver","Torrential Staff":"staff","Skull of Restless Souls":"skull","Cloak of the Deep":"cloak","Blue Beehemoth Quiver":"quiver","Red Beehemoth Quiver":"quiver","Yellow Beehemoth Quiver":"quiver","Cloak of Bloody Surprises":"cloak","Rectangular Prism":"prism","Fossilized Skull":"skull","Ravenous Wand":"wand","Frostfall Rod":"wand","Wand of the Bulwark":"wand","Snakeskin Armor":"leather","Snakeskin Shield":"shield","Sprite Wand":"wand","Staff of Extreme Prejudice":"staff","Cloak of the Planewalker":"cloak","Mace of the Celestial Forest":"mace","Jewel Eye Katana":"katana","Amber Encrusted Helmet":"helm","Sandstone Seal":"seal","Spirit Staff":"staff","Enchantment Orb":"orb","Shield of Flowing Clarity":"shield","Woodland Robe":"robe","Doom Bow":"bow","Spectral Sword":"sword","Wandering Souls Spell":"spell","Prism of Dancing Swords":"prism","Harlequin Armor":"leather","Ronin's Wakizashi":"wakizashi","Wand of Hidden Knowledge":"wand","Scholar's Seal":"seal","Conducting Wand":"wand","Scepter of Fulmination":"scepter","Robe of the Mad Scientist":"robe","Volcanic Sheath":"sheath","Bone Dagger":"dagger","St. Abraham's Wand":"wand","Tome of Purification":"tome","Spice Wand":"wand","Dr. Swordsworth":"sword","Evergreen Dagger":"dagger","Garland Bow":"bow","Sleigh Bell Staff":"staff","Candy Katana":"katana","Plague Poison":"poison","Resurrected Warrior's Armor":"heavy","Adamantine Helm":"helm","Sword of Illumination":"sword","Bow of the Morning Star":"bow","Spirit Dagger":"dagger","Ghostly Prism":"prism","Spectral Cloth Armor":"leather","Coral Bow":"bow","Coral Venom Trap":"trap","Coral Silk Armor":"robe","Spider Silk Bow":"bow","Mace of the Depths":"mace","Leaf Bow":"bow","Elder Heartwood Staff":"staff","Wakizashi of Eastern Winds":"wakizashi","Labyrinth Dweller's Sheath":"sheath","Prism of Dire Instability":"prism","Recurring Terror Spell":"spell","Scepter of Devastation":"scepter","Tome of Pain":"tome","Brambletooth Tachi":"katana","Wand of the Fallen":"wand","Orb of Aether":"orb","Leaf Dragon Hide Armor":"leather","Water Dragon Silk Robe":"robe","Fire Dragon Battle Armor":"heavy","Midnight Star":"star","Tome of Holy Protection":"tome","Cloak of Cubic Enigma":"cloak","Seal of Cubic Conundra":"seal","Skull of Endless Torment":"skull","Wakizashi of Crossing Fires":"wakizashi","Igneous Starblossom":"star","Toy Knife":"dagger","Random Spell Extraction Device":"spell","Venerable Ancient Stone Sword":"sword","Venerable Spirit Dagger":"dagger","Venerable Doom Bow":"bow","Venerable Staff of the Crystal Serpent":"staff","Venerable Crystal Wand":"wand","Venerable Resurrected Warrior's Armor":"heavy","Venerable Coral Silk Armor":"robe","Venerable Robe of the Mad Scientist":"robe","Sealed Crystal Skull":"skull","Penetrating Blast Spell":"spell","Staff of Esben":"staff","Skullish Remains of Esben":"skull","Hivemaster Helm":"helm","Hivemind Mace":"mace","Green Beehemoth Quiver":"quiver","Staff of Unholy Sacrifice":"staff","Skull of Corrupted Souls":"skull","Ritual Robe":"robe","Crystal Shield":"shield","Sporous Spray Spell":"spell","Tome of the Mushroom Tribes":"tome","Cave Dweller Trap":"trap","Irradiance Sheath":"sheath","Cloak of Refraction":"cloak","Echoes Prism":"prism","Fractured Gemstone Wakizashi":"wakizashi","Star of Enlightenment":"star","Chain Dagger":"dagger","Kogbold Cower Shield":"shield","Scepter of Rust":"scepter","Sword of the Colossus":"sword","Marble Seal":"seal","Bow of the Void":"bow","Quiver of Shadows":"quiver","Dueling Daggers":"dagger","Snowblind Wand":"wand","Warlord Wand":"wand","Blazon Bow":"bow","Foramite Staff":"staff","Rainbow Rod":"wand","Staff of the Saint":"staff","Sword of the Rainbow's End":"sword","Clover Bow":"bow","Katana of Good Fortune":"katana","Clover Star":"star","Arctic Bow":"bow","Freezing Quiver":"quiver","Heartfind Dagger":"dagger","Cupid's Bow":"bow","Staff of Adoration":"staff","Wand of Budding Romance":"wand","Bunny Ear Tachi":"katana","Pandemic Poison":"poison","Sheath of Thunderous Rites":"sheath","Butter Bow":"bow","Baked Bow":"bow","Mirror Cloak":"cloak","Spelling Spell":"spell","Tome of Moral Support":"tome","Challenger Helm":"helm","Shield of Pogmur":"shield","Seal of Eternal Life":"seal","Epiphany Skull":"skull","Helium Trap":"trap","Karma Orb":"orb","Fool's Prism":"prism","Honey Scepter Supreme":"scepter","Recursion Mace":"mace","Cheater Light Armor":"leather","Cheater Robe":"robe","Cheater Heavy Armor":"heavy","Polarity Poison":"poison","Ancient Stone Sword":"sword","Cloak of the Mad God":"cloak","Tome of Holy Furor":"tome","Genesis Spell":"spell","Diplomatic Robe":"robe","Ballistic Star":"star","Anatis Staff":"staff","Keychain Cutlass":"sword","Celestial Recurve":"bow","Hama Yumi":"bow","Rift Rippers":"dagger","Kyuuketsuki Hitogoroshi":"katana","Demon Blade":"sword","Sunshine Shiv":"dagger","Robobow":"bow","Doku No Ken":"katana","Venerable Doku No Ken":"katana","Pirate King's Cutlass":"sword","Thousand Shot":"bow","Celestial Blade":"katana","Morning Square":"sword","Krathana":"katana","Precisely Calibrated Stringstick":"bow","Tezcacoatl's Tail":"staff","B.O.W.":"bow","S.T.A.F.F.":"staff","Queen's Stinger":"dagger","Burial Blades":"katana","Crystallized Worm Spellblade":"staff","Fractal Blades":"dagger","Atavistic Soul Sabre":"sword","Clockwork Repeater":"bow","Vinesword":"sword","Diamond-Bladed Katana":"katana","Caramel Spellblade":"staff","Hatchling Blades":"dagger","Makakoyumi":"bow","Ritual Khopesh":"katana","Frangible Longbow":"bow","FFabulous FFlail":"sword","Obsidian Lyre":"lute","Crystallised Fang's Venom":"poison","Skeletal Sigilpede":"seal","Snake Charmer Pungi":"lute","Murky Toxin":"poison","Quartermaster Scabbard":"sheath","Sharktooth Sigil":"seal","Squidver":"quiver","Silken Sigil":"seal","Wavecrest Concertina":"lute","Double Vision Darts":"quiver","Kaiken":"sheath","Draconic Insignia":"seal","The Triangle":"prism","Combcutter Kunai":"star","Swarmlord's Sigil":"seal","Crystalline Sigil":"seal","Perennial Cranium":"skull","Sinister Syringes":"poison","Ocular Entrapment":"trap","Vial of Soul Extract":"poison","Huntsman's Volley":"quiver","Unshuriken":"star","NSFWakizashi":"wakizashi","Lullaby":"lute","Sigil of the Rubber Duck":"seal","Vanguard's Visage":"helm","Peacekeeper":"mace","Noble Mandolin":"lute","Spiteful Scutum":"shield","Chaotic Scripture":"tome","Oryx's Escutcheon":"shield","Archerang":"quiver","Berserker's Breastplate":"heavy","Chasuble of Holy Light":"robe","Fitted Protective Matrix":"leather","Magic Protective Matrix":"robe","Heavy Protective Matrix":"heavy","Fungal Breastplate":"heavy","Breastplate of New Life":"heavy","Heavy Syndicate Attire":"heavy","Mystic Syndicate Attire":"robe","Light Syndicate Attire":"leather","Royal Guard's Cuirass":"heavy","Vest of Abandoned Shadows":"leather","Gladiator Guard":"heavy","Barnacle Basher":"sword","Egg Basher":"sword","Gilded Chain Scythe":"sword","Arcane Rapier":"sword","Silex's Hammer":"sword","Unstable Anomaly":"sword","Cheerful Chipper":"sword","Gaseous Glaive":"sword","Acidic Slasher":"sword","MMace MMurderer":"sword","Divinity":"sword","Apocalypse Feather":"sword","Corruption Cutter":"dagger","The Right Hook":"dagger","Corrosion Cutter":"dagger","Prismatic Slasher":"dagger","Pirate's Sidearms":"dagger","Mister Mango":"dagger","Groovy Mango":"dagger","Avarice":"dagger","Chicken Leg of Doom":"dagger","KoalaPOW":"staff","Bogwood Crook":"staff","Mechanical Kogbold Limb":"staff","Comet of Calamity":"staff","Royal Sekhem":"staff","K.I.D.D. Force":"staff","K.I.D.D. Force 2.0":"staff","Superior":"staff","Steam Pipe":"staff","Brass Chamberstick":"wand","Soul's Guidance":"wand","Laser Pointer":"wand","Caduceus of Current Craziness":"wand","Caduceus Of Enlightened Chaos":"wand","Dusky Catalyst":"wand","Lumiaire":"wand","Lethargic Sentience":"wand","Void Blade":"katana","Arbiter's Wrath":"katana","Socket Blade":"katana","Fire Blade":"katana","Moonbeam Blade":"katana","Blade of Ages":"katana","Blade of Blooming":"katana","Valor":"katana","Enforcer":"katana","Sun's Judgement":"bow","Shard Launcher":"bow","Warmonger":"bow","Crystal Mace":"mace","Mace of the Pumpkin Effigy":"mace","Incubation Mace":"mace","Tablet of the King's Avatar":"spell","Runes of Knowledge":"spell","Vitamine Buster":"spell","Jade Storm":"spell","Kageboshi":"star","Hanagasaku":"star","Deadly Keg":"trap","Sulfuric Stone":"trap","Painbow":"trap","Rain Maker":"trap","Necronomicon":"tome","Bottled Medusozoan":"poison","Rusted Barrel":"poison","Lightning in a Bottle":"poison","Cnidaria Rod":"scepter","Tezutsu Hanabi":"scepter","Storm Caller":"scepter","Tipsy Topper":"helm","Q.U.I.V.E.R.":"quiver","Brain Cube":"skull","Primal Arcana":"orb","Gambler's Fate":"prism","Elegant Parasol":"sheath","Paper Machete":"sheath","S.H.E.A.T.H.":"sheath","Pharaoh's Requiem":"lute","Esben's Shaman Attire":"robe","Armor of Nil":"leather","Vesture of Duality":"robe","Cavalry Lance":"sword","Pirate's Artillery":"bow","Minotaur Mace":"wand","Wrathful Conduit":"wand","Frozen Whisper":"dagger","Icebreaker Maul":"sword","Jailer's Scythe":"sword","Obsidian Macuahuitl":"sword","Beekeeper's Flamethrower":"staff","Adventurer's Scarf":"cloak","Scary Stories":"tome","Pollen Incendiary":"poison","Vision of Draconis":"orb","Shadow Serpent Sidearm":"wakizashi","Sentinel's Sidearm":"wakizashi","Motivational Megaphone":"lute","Taiko Drums":"lute","Candy-Coated Armor":"heavy","Cask Corslet":"heavy","Warped Mantle":"robe","Turncoat Cape":"leather","Centaur's Shielding":"heavy"};
+    const SLOT_FIX = {"Crystal Mace":"ability","Mace of the Pumpkin Effigy":"ability","Incubation Mace":"ability","Steam Pipe":"weapon","Lethargic Sentience":"weapon"};
+    function fits(it, cls) {
+        if (!it.slot || it.slot === 'ring' || !it.kind) return true;
+        return CLASS_GEAR[cls] && CLASS_GEAR[cls][SLOT_IDX[it.slot]] === it.kind;
+    }
+    function whoCanUse(it) {
+        if (!it.slot || it.slot === 'ring' || !it.kind) return 'Any class';
+        return CLASSES.filter(c => CLASS_GEAR[c][SLOT_IDX[it.slot]] === it.kind).join(', ');
+    }
+
     // ---------- leveling, stats, dungeon tiers (like the real game) ----------
     const MAX_LEVEL = 20;
     const lvlNeed = L => 20 + L * 15;                                    // hero xp to go from level L to L+1
@@ -375,7 +403,7 @@
         const [base, r] = splitKey(key);
         const it = catalog.get(base);
         if (!it) return null;
-        return { key, base, r, it, name: it.name, img: it.img, slot: it.slot, tier: it.tier, cls: it.cls, set: it.set,
+        return { key, base, r, it, name: it.name, img: it.img, slot: it.slot, kind: it.kind, tier: it.tier, cls: it.cls, set: it.set,
             power: it.slot ? it.power + RAR[r].power : 0, sell: Math.round(it.sell * RAR[r].mult), food: Math.round(it.food * [1, 1.5, 2.5, 5, 12][r]) };
     }
     let countCache = null;
@@ -885,7 +913,7 @@
             html += '<div class="vault-list">' + list.slice(0, 400).map(o =>
                 '<div class="vault-row' + (o.r === 4 ? ' divine-row' : '') + '" data-key="' + esc(o.key) + '">' + itemImg(o) +
                 '<div class="vault-name"><span' + nameCls(o) + '>' + esc(o.name) + '</span> <small>×' + o.n + '</small><div class="hero-sub">' + tierChip(o) + rarChip(o) +
-                (o.slot ? ' ' + SLOT_LABEL[o.slot] + ' · power ' + o.power : ' feed / sell only') + '</div></div>' +
+                (o.slot ? ' ' + (o.kind ? KIND_LABEL[o.kind] : SLOT_LABEL[o.slot]) + ' · power ' + o.power + ' · <span class="who">' + esc(whoCanUse(o)) + '</span>' : ' feed / sell only') + '</div></div>' +
                 '<div class="vault-btns"><button type="button" data-act="sell">Sell +' + fmt(o.sell) + '</button>' +
                 '<button type="button" data-act="feed"' + (S.activePet ? '' : ' disabled') + '>Feed</button></div></div>').join('') + '</div>' +
                 (list.length > 400 ? '<div class="hero-sub">Showing 400 of ' + list.length + '.</div>' : '');
@@ -1007,8 +1035,9 @@
             if (h.run) {
                 html += '<div class="hero-sub">Gear can\'t be changed during a run.</div>';
             } else {
-                const opts = owned().filter(o => o.slot === sl).sort((a, b) => b.power - a.power || b.r - a.r || a.name.localeCompare(b.name));
-                html += '<div class="modal-sub">' + (opts.length ? 'Equip from your vault:' : 'No ' + SLOT_LABEL[sl].toLowerCase() + ' items in your vault.') + '</div>' +
+                const opts = owned().filter(o => o.slot === sl && fits(o, h.cls)).sort((a, b) => b.power - a.power || b.r - a.r || a.name.localeCompare(b.name));
+                const need = sl === 'ring' ? 'any ring' : (CLASS_GEAR[h.cls][SLOT_IDX[sl]] ? KIND_LABEL[CLASS_GEAR[h.cls][SLOT_IDX[sl]]] : 'its own ' + SLOT_LABEL[sl].toLowerCase());
+                html += '<div class="modal-sub">' + esc(h.cls) + ' uses: <b>' + esc(need) + '</b>. ' + (opts.length ? 'Equip from your vault:' : 'Nothing that fits in your vault.') + '</div>' +
                     '<div class="vault-list modal-list">' + opts.slice(0, 200).map(o => {
                         const match = o.tier === 'st' && o.cls === h.cls.toLowerCase();
                         return '<div class="vault-row">' + itemImg(o) + '<div class="vault-name"><span' + nameCls(o) + '>' + esc(o.name) + '</span> <small>×' + o.n + '</small><div class="hero-sub">' + tierChip(o) + rarChip(o) + ' power ' + o.power + (match ? ' <b class="match">+2 class</b>' : '') + '</div></div>' +
@@ -1021,7 +1050,7 @@
                 if (!b) return;
                 const act = b.dataset.act;
                 if (act === 'equip') {
-                    if (h.run || countOf(b.dataset.key) <= 0) return;
+                    if (h.run || countOf(b.dataset.key) <= 0 || !fits(item(b.dataset.key), h.cls)) return;
                     if (h.gear[sl]) returnItem(h.gear[sl].key);
                     useItem(b.dataset.key);
                     h.gear[sl] = { key: b.dataset.key, ench: 0 };
@@ -1264,23 +1293,30 @@
         sections.forEach(s => s.items.forEach(it => {
             if (catalog.has(it.name)) return;
             const tier = it.difficulty === 'easy' ? 'cyan' : 'white';
-            catalog.set(it.name, { key: it.name, name: it.name, img: it.img, slot: SLOTS.includes(it.type) ? it.type : null, tier,
+            catalog.set(it.name, { key: it.name, name: it.name, img: it.img, slot: SLOT_FIX[it.name] || (SLOTS.includes(it.type) ? it.type : null), tier, kind: EQUIP_TYPES[it.name] || null,
                 power: TIERS[tier].power + (DIFF_BONUS[it.difficulty] || 0), sell: TIERS[tier].sell + (DIFF_SELL[it.difficulty] || 0), food: TIERS[tier].food + (DIFF_BONUS[it.difficulty] || 0) * 20 });
         }));
         sh.forEach(s => s.items.forEach(it => {
             const base = catalog.get(it.name);
             if (!base || catalog.has(it.name + ' (Shiny)')) return;
-            catalog.set(it.name + ' (Shiny)', { key: it.name + ' (Shiny)', name: it.name + ' (Shiny)', img: it.img, slot: base.slot, tier: 'shiny',
+            catalog.set(it.name + ' (Shiny)', { key: it.name + ' (Shiny)', name: it.name + ' (Shiny)', img: it.img, slot: base.slot, kind: base.kind, tier: 'shiny',
                 power: base.power + 2, sell: TIERS.shiny.sell, food: TIERS.shiny.food });
         }));
         st.forEach(set => set.items.forEach(it => {
             const key = 'st:' + it.name;
             if (catalog.has(key)) return;
+            const stCls = CLASSES.find(c => c.toLowerCase() === (it.class || '').toLowerCase());
             catalog.set(key, { key, name: it.name, img: it.img, slot: SLOTS.includes(it.type) ? it.type : null, tier: 'st', cls: (it.class || '').toLowerCase(), set: set.dungeon,
+                kind: stCls && SLOT_IDX[it.type] !== undefined ? CLASS_GEAR[stCls][SLOT_IDX[it.type]] : null,
                 power: TIERS.st.power, sell: TIERS.st.sell, food: TIERS.st.food });
         }));
 
         S = load();
+        S.heroes.forEach(h => SLOTS.forEach(sl => {                    // gear a class can't use goes back to the vault
+            const g = h.gear[sl];
+            const it = g && item(g.key);
+            if (it && !fits(it, h.cls)) { returnItem(g.key); delete h.gear[sl]; }
+        }));
         if (!S.pets.length && !S.totals.runs) newPet();          // everyone starts with a small pet
         // catch up on runs that finished while you were away
         const away = Date.now() - (S.lastSeen || Date.now());
