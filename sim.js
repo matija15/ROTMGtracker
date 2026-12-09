@@ -214,6 +214,9 @@
     let current = null;
     let busy = false;               // reel spinning / instant animation
     let auto = null;                // running auto-run state
+    // like the game: shinies are always Rare or better; Kendo Stick & Jewel Eye Katana shinies are always Divine
+    const DIVINE_SHINY = new Set(['Kendo Stick', 'Jewel Eye Katana']);
+    const shinyMinR = name => DIVINE_SHINY.has(name) ? 4 : 2;
     let stats = load();
     let soundOn = localStorage.getItem(SOUND_KEY) !== 'off';
     const bagSrc = {};              // kind -> { src, filter }
@@ -223,7 +226,17 @@
                  loot: {}, stLoot: {}, xLoot: {}, lootR: {}, stLootR: {}, pots: {}, divine: 0, bags: {}, best: null };
     }
     function load() {
-        try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return fresh(); }
+        let st;
+        try { st = Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { st = fresh(); }
+        Object.keys(st.loot).forEach(k => {                // older shinies (from before rarity, or Common/Uncommon) → at least Rare
+            if (!/ \(Shiny\)$/.test(k)) return;
+            const lo = shinyMinR(k.replace(/ \(Shiny\)$/, ''));
+            const a = (st.lootR[k] || [0, 0, 0, 0, 0]).slice();
+            a[0] = Math.max(0, (st.loot[k] || 0) - a[1] - a[2] - a[3] - a[4]);
+            for (let i = 0; i < lo; i++) { if (lo === 4) st.divine += a[i]; a[lo] += a[i]; a[i] = 0; }
+            st.lootR[k] = a;
+        });
+        return st;
     }
     let saveTimer = null;
     function save(now) {
@@ -479,7 +492,7 @@
             whites.forEach((w, i) => {
                 const isShiny = i === 0 && shiny;
                 const key = isShiny ? w.name + ' (Shiny)' : w.name;
-                const r = rollRarity(isShiny ? 2 : 0);          // shinies always drop at Rare or higher
+                const r = rollRarity(isShiny ? shinyMinR(w.name) : 0);   // shinies always drop at Rare or higher (2 exceptions: Divine)
                 stats.loot[key] = (stats.loot[key] || 0) + 1;
                 addR(stats.lootR, key, r);
                 if (r === 4) stats.divine++;

@@ -41,6 +41,15 @@
     ];
     const ENCH_POWER = 2;                                                // power per filled enchant slot
     const RARITY_UP = [0.5, 0.375, 0.25, 0.125];
+    // like the game: shinies are always Rare or better; Kendo Stick & Jewel Eye Katana shinies are always Divine
+    const DIVINE_SHINY = new Set(['Kendo Stick (Shiny)', 'Jewel Eye Katana (Shiny)']);
+    const minRarity = base => / \(Shiny\)$/.test(base) ? (DIVINE_SHINY.has(base) ? 4 : 2) : 0;
+    function fixKeyRarity(k) {
+        const i = k.lastIndexOf('#');
+        if (i < 0) return k;
+        const base = k.slice(0, i), r = +k.slice(i + 1), lo = minRarity(base);
+        return r < lo ? base + '#' + lo : k;
+    }
     function rollRarity(start) { let r = start || 0; while (r < 4 && Math.random() < RARITY_UP[r]) r++; return r; }
     const DIFF_BONUS = { easy: 0, medium: 0, hard: 1, exalt: 2 };      // whites from harder dungeons are stronger
     const DIFF_SELL = { easy: 0, medium: 0, hard: 0, exalt: 0 };      // selling is cheap on purpose
@@ -372,11 +381,16 @@
         // older saves: items had no rarity → Common
         Object.keys(s.used).forEach(k => { if (k.indexOf('#') < 0) { s.used[k + '#0'] = (s.used[k + '#0'] || 0) + s.used[k]; delete s.used[k]; } });
         Object.keys(s.found).forEach(k => { if (k.indexOf('#') < 0) { s.found[k + '#0'] = (s.found[k + '#0'] || 0) + s.found[k]; delete s.found[k]; } });
+        ['used', 'found'].forEach(f => Object.keys(s[f]).forEach(k => {     // shinies saved as Common/Uncommon → Rare (or Divine)
+            const nk = fixKeyRarity(k);
+            if (nk !== k) { s[f][nk] = (s[f][nk] || 0) + s[f][k]; delete s[f][k]; }
+        }));
         s.heroes.forEach(h => { if (!h.level) { h.level = 1; h.xp = 0; h.stats = {}; } });
         s.heroes.forEach(h => SLOTS.forEach(sl => {
             const g = h.gear[sl];
             if (!g) return;
             if (g.key.indexOf('#') < 0) g.key += '#0';
+            g.key = fixKeyRarity(g.key);
             g.ench = Math.min(g.ench || 0, RAR[+g.key.slice(g.key.lastIndexOf('#') + 1)].maxEnch);
         }));
         s.pets.forEach(p => {
@@ -420,11 +434,11 @@
     }
     let countCache = null;
     function addSplit(c, base, total, rarr) {
-        const r = rarr || [0, 0, 0, 0, 0];
-        const up = r[1] + r[2] + r[3] + r[4];
-        const common = Math.max(0, total - up);
-        if (common) c[base + '#0'] = (c[base + '#0'] || 0) + common;
-        for (let i = 1; i <= 4; i++) if (r[i]) c[base + '#' + i] = (c[base + '#' + i] || 0) + r[i];
+        const r = (rarr || [0, 0, 0, 0, 0]).slice();
+        r[0] = Math.max(0, total - (r[1] + r[2] + r[3] + r[4]));
+        const lo = minRarity(base);
+        for (let i = 0; i < lo; i++) { r[lo] += r[i]; r[i] = 0; }
+        for (let i = 0; i <= 4; i++) if (r[i]) c[base + '#' + i] = (c[base + '#' + i] || 0) + r[i];
     }
     function sourceCounts() {
         if (countCache) return countCache;
@@ -636,7 +650,7 @@
             const shiny = catalog.has(w.name + ' (Shiny)') && Math.random() < 1 / 30;
             const base = shiny ? w.name + ' (Shiny)' : w.name;
             if (catalog.has(base)) {
-                const r = rollRarity(Math.max(shiny ? 2 : 0, ev && ev.rarity ? ev.rarity : 0));
+                const r = rollRarity(Math.max(minRarity(base), ev && ev.rarity ? ev.rarity : 0));
                 const key = base + '#' + r;
                 S.found[key] = (S.found[key] || 0) + 1;
                 countCache = null;
