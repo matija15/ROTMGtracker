@@ -326,6 +326,23 @@
         $('sim-boss').src = current.bossImg;
         renderPool();
     }
+    // Realm Idle: items sold / fed / lost there are gone, items heroes found there count
+    function idleDiff() {
+        let idle = {};
+        try { idle = JSON.parse(localStorage.getItem('ui:idle')) || {}; } catch (e) {}
+        const usedB = {}, foundB = {}, usedR = {}, foundR = {};
+        const sumUp = (src, byBase, byKey) => Object.keys(src || {}).forEach(k => {
+            const i = k.lastIndexOf('#');
+            const base = i < 0 ? k : k.slice(0, i);
+            byBase[base] = (byBase[base] || 0) + src[k];
+            byKey[i < 0 ? k + '#0' : k] = (byKey[i < 0 ? k + '#0' : k] || 0) + src[k];
+        });
+        sumUp(idle.used, usedB, usedR);
+        sumUp(idle.found, foundB, foundR);
+        const left = (key, c) => (c || 0) + (foundB[key] || 0) - (usedB[key] || 0);
+        return { usedB, foundB, usedR, foundR, left };
+    }
+
     function renderPool() {
         const ch = whiteChance(current);
         const st = stBySection.get(current) || [];
@@ -333,9 +350,10 @@
             current.items.length + ' white' + (current.items.length === 1 ? '' : 's') +
             (st.length ? ' · <span class="orange-word">' + st.length + ' ST</span>' : '') +
             ' · UT ~1 in ' + Math.max(1, Math.round(1 / ch.any));
+        const { left } = idleDiff();
         $('sim-pool').innerHTML =
-            current.items.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + '" alt=""' + ((stats.loot[it.name] || 0) ? ' class="have"' : '') + '>').join('') +
-            st.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + ' (ST)" alt="" class="is-st' + ((stats.stLoot[it.name] || 0) ? ' have' : '') + '">').join('');
+            current.items.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + '" alt=""' + (left(it.name, stats.loot[it.name]) > 0 ? ' class="have"' : '') + '>').join('') +
+            st.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + ' (ST)" alt="" class="is-st' + (left('st:' + it.name, stats.stLoot[it.name]) > 0 ? ' have' : '') + '">').join('');
     }
 
     // ---------- one run ----------
@@ -615,19 +633,7 @@
               (best.kind === 'shiny' ? 'Shiny ' : '') + esc(best.name) + '</b> <span class="sim-muted">run #' + best.run.toLocaleString() + ' · ' + esc(best.dungeon) + ' · ' + esc(best.date) + '</span>'
             : '<span class="sim-muted">Best drop: nothing yet</span>';
 
-        // Realm Idle: items sold / fed / lost there are gone, items heroes found there count
-        let idle = {};
-        try { idle = JSON.parse(localStorage.getItem('ui:idle')) || {}; } catch (e) {}
-        const usedB = {}, foundB = {}, usedR = {}, foundR = {};
-        const sumUp = (src, byBase, byKey) => Object.keys(src || {}).forEach(k => {
-            const i = k.lastIndexOf('#');
-            const base = i < 0 ? k : k.slice(0, i);
-            byBase[base] = (byBase[base] || 0) + src[k];
-            byKey[i < 0 ? k + '#0' : k] = (byKey[i < 0 ? k + '#0' : k] || 0) + src[k];
-        });
-        sumUp(idle.used, usedB, usedR);
-        sumUp(idle.found, foundB, foundR);
-        const left = (key, c) => (c || 0) + (foundB[key] || 0) - (usedB[key] || 0);
+        const { usedB, foundB, usedR, foundR, left } = idleDiff();
 
         // collection = what you OWN right now (sell it and it drops out)
         const whiteKeys = new Set(Object.keys(stats.loot).concat(Object.keys(foundB).filter(k => !/^(st|x):/.test(k))));
@@ -693,6 +699,9 @@
         $('sim-stage').innerHTML = '<div class="sim-stage-empty">Press <b>Open</b> to spin</div>';
     });
     window.addEventListener('beforeunload', () => save(true));
+    // selling in Realm Idle (other tab) updates what you own here
+    window.addEventListener('storage', e => { if (e.key === 'ui:idle' && current) { renderStats(); renderPool(); } });
+    window.addEventListener('focus', () => { if (current) { renderStats(); renderPool(); } });
 
     // ---------- go ----------
     Promise.all([

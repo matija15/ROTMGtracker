@@ -1295,3 +1295,5 @@ footer a[href*="buymeacoffee"] { display: inline-block; }
 .chest-reveal .item-wrap .rar-ico { height: 22px; right: -8px; bottom: -6px; }
 .chest-reveal p { font-size: 18px; font-weight: bold; }
 .who { color: #8a8a9a; }
+
+.sim-subhead { color: #8a8aa0; font-size: 12px; margin: 4px 2px 6px; text-transform: uppercase; letter-spacing: .05em; }
