@@ -55,6 +55,16 @@
             </div>
         </div>
 
+        <div class="sim-finder">
+            <input type="search" id="finder-input" placeholder="🔍 Find an item or dungeon…" autocomplete="off">
+            <div class="finder-chips">
+                <button type="button" id="find-miss-white" class="finder-chip">⬜ Missing whites</button>
+                <button type="button" id="find-miss-st" class="finder-chip">🟧 Missing ST</button>
+                <button type="button" id="find-miss-shiny" class="finder-chip">✨ Missing shinies</button>
+            </div>
+            <div id="finder-results" class="finder-results" hidden></div>
+        </div>
+
         <div class="sim-auto">
             <span class="sim-auto-title">Auto spin</span>
             <select id="auto-count" aria-label="How many spins">

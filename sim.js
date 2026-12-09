@@ -311,9 +311,16 @@
         const sum = section.items.reduce((s, it) => s + 1 / (WHITE_RATE[it.difficulty] || WHITE_RATE.medium), 0);
         return { scale: sum > MAX_WHITE_CHANCE ? MAX_WHITE_CHANCE / sum : 1, any: Math.min(sum, MAX_WHITE_CHANCE) };
     }
+    // dungeon difficulty groups (RealmEye graves)
+    const DIFF_GROUPS = ['Realm & easy', 'Medium', 'Hard', 'Very hard', 'Endgame'];
+    const diffGroup = sec => { const g = sec.graves || 1; return g <= 2.5 ? 0 : g <= 4.5 ? 1 : g <= 6.5 ? 2 : g <= 8.5 ? 3 : 4; };
     function fillSelect() {
         const sel = $('sim-select');
-        sel.innerHTML = sections.map((s, i) => '<option value="' + i + '">' + esc(s.dungeon) + '</option>').join('');
+        const groups = DIFF_GROUPS.map(g => ({ g, list: [] }));
+        sections.forEach((sec, i) => groups[diffGroup(sec)].list.push(i));
+        sel.innerHTML = groups.filter(x => x.list.length).map(x =>
+            '<optgroup label="' + x.g + '">' + x.list.sort((a, b) => (sections[a].graves || 0) - (sections[b].graves || 0))
+                .map(i => '<option value="' + i + '">' + esc(sections[i].dungeon) + '</option>').join('') + '</optgroup>').join('');
         let last = parseInt(localStorage.getItem('ui:sim-dungeon'), 10);
         if (isNaN(last) || !sections[last]) last = sections.findIndex(s => /oryx/i.test(s.dungeon));
         if (last < 0) last = 0;
@@ -350,6 +357,67 @@
         return { usedB, foundB, usedR, foundR, left };
     }
 
+    function missingIn(sec, left) {
+        const w = sec.items.filter(it => left(it.name, stats.loot[it.name]) <= 0).length;
+        const st = (stBySection.get(sec) || []).filter(it => left('st:' + it.name, stats.stLoot[it.name]) <= 0).length;
+        const sh = sec.items.filter(it => shinyImg.has(it.name) && left(it.name + ' (Shiny)', stats.loot[it.name + ' (Shiny)']) <= 0).length;
+        return { w, st, sh };
+    }
+    function missingLabel(sec, left) {
+        const m = missingIn(sec, left), parts = [];
+        if (m.w) parts.push('⬜ ' + m.w + ' white');
+        if (m.st) parts.push('🟧 ' + m.st + ' ST');
+        if (m.sh) parts.push('✨ ' + m.sh + ' shiny');
+        return parts.length ? '  —  missing: ' + parts.join(' · ') : '  ✓ complete';
+    }
+
+    // ---------- item finder: search + "show what I'm missing" ----------
+    let finderMode = null;            // null | 'white' | 'st' | 'shiny'
+    function allEntries(left) {
+        const out = [];
+        sections.forEach((sec, i) => {
+            sec.items.forEach(it => {
+                out.push({ kind: 'white', name: it.name, img: it.img, i, dungeon: sec.dungeon, have: left(it.name, stats.loot[it.name]) > 0 });
+                if (shinyImg.has(it.name)) out.push({ kind: 'shiny', name: it.name + ' (Shiny)', img: shinyImg.get(it.name), i, dungeon: sec.dungeon,
+                    have: left(it.name + ' (Shiny)', stats.loot[it.name + ' (Shiny)']) > 0 });
+            });
+            (stBySection.get(sec) || []).forEach(it => out.push({ kind: 'st', name: it.name, img: it.img, i, dungeon: sec.dungeon,
+                have: left('st:' + it.name, stats.stLoot[it.name]) > 0 }));
+        });
+        return out;
+    }
+    function renderFinder() {
+        const box = $('finder-results');
+        if (!box || !sections.length) return;
+        const { left } = idleDiff();
+        const all = allEntries(left);
+        const miss = k => new Set(all.filter(e => e.kind === k && !e.have).map(e => e.name)).size;
+        $('find-miss-white').textContent = '⬜ Missing whites (' + miss('white') + ')';
+        $('find-miss-st').textContent = '🟧 Missing ST (' + miss('st') + ')';
+        $('find-miss-shiny').textContent = '✨ Missing shinies (' + miss('shiny') + ')';
+        ['white', 'st', 'shiny'].forEach(k => $('find-miss-' + k).classList.toggle('active', finderMode === k));
+        const q = $('finder-input').value.trim().toLowerCase();
+        let list = [];
+        if (q.length >= 2) list = all.filter(e => e.name.toLowerCase().includes(q) || e.dungeon.toLowerCase().includes(q));
+        else if (finderMode) list = all.filter(e => e.kind === finderMode && !e.have);
+        else { box.innerHTML = ''; box.hidden = true; return; }
+        // same item in several dungeons → one row, all dungeons listed
+        const rows = new Map();
+        list.forEach(e => {
+            const k = e.kind + '|' + e.name;
+            const r = rows.get(k) || rows.set(k, Object.assign({}, e, { where: [] })).get(k);
+            if (!r.where.some(w => w.i === e.i)) r.where.push({ i: e.i, d: e.dungeon });
+        });
+        const arr = Array.from(rows.values()).sort((a, b) => a.have - b.have || a.name.localeCompare(b.name)).slice(0, 60);
+        box.hidden = false;
+        box.innerHTML = arr.length ? arr.map(r =>
+            '<div class="finder-row ' + (r.have ? 'have' : 'miss') + '"><img src="' + esc(r.img) + '" alt=""><div class="finder-name"><b class="' +
+            (r.kind === 'shiny' ? 'shiny-word' : r.kind === 'st' ? 'orange-word' : '') + '">' + esc(r.name) + (r.kind === 'st' ? ' (ST)' : '') + '</b>' +
+            '<span>' + (r.have ? '✓ you have it' : '✕ missing') + ' · drops in ' + r.where.map(w => '<a href="#" data-go="' + w.i + '">' + esc(w.d) + '</a>').join(', ') + '</span></div></div>').join('') +
+            (rows.size > 60 ? '<div class="sim-muted">…and ' + (rows.size - 60) + ' more, type to narrow it down</div>' : '')
+            : '<div class="sim-muted">Nothing found.</div>';
+    }
+
     function renderPool() {
         const ch = whiteChance(current);
         const st = stBySection.get(current) || [];
@@ -366,16 +434,15 @@
             current.items.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + '" alt=""' + (left(it.name, stats.loot[it.name]) > 0 ? ' class="have"' : '') + '>').join('') +
             st.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + ' (ST)" alt="" class="is-st' + (left('st:' + it.name, stats.stLoot[it.name]) > 0 ? ' have' : '') + '">').join('') +
             (shinies.length ? '<span class="pool-break"></span>' + shinies.map(it => '<img src="' + esc(shinyImg.get(it.name)) + '" title="' + esc(it.name) + ' (Shiny)' + (hasShiny(it.name) ? '' : ' — missing') + '" alt="" class="is-shiny' + (hasShiny(it.name) ? ' have' : '') + '">').join('') : '');
-        // dropdown: how many shinies are still missing in each dungeon
+        // dropdown: what is still missing in each dungeon
         const sel = $('sim-select');
-        sections.forEach((sec, i) => {
-            const opt = sel.options[i];
-            if (!opt) return;
-            const sh = sec.items.filter(it => shinyImg.has(it.name));
-            const miss = sh.filter(it => !hasShiny(it.name)).length;
-            const label = sec.dungeon + (sh.length ? (miss ? '  ✨ ' + miss + ' shiny missing' : '  ✨ all shinies') : '');
+        Array.from(sel.options).forEach(opt => {
+            const sec = sections[+opt.value];
+            if (!sec) return;
+            const label = sec.dungeon + missingLabel(sec, left);
             if (opt.textContent !== label) opt.textContent = label;
         });
+        renderFinder();
     }
 
     // ---------- one run ----------
@@ -724,6 +791,19 @@
         $('sim-stage').innerHTML = '<div class="sim-stage-empty">Press <b>Open</b> to spin</div>';
     });
     window.addEventListener('beforeunload', () => save(true));
+    $('finder-input').addEventListener('input', () => { if ($('finder-input').value.trim()) finderMode = null; renderFinder(); });
+    ['white', 'st', 'shiny'].forEach(k => $('find-miss-' + k).addEventListener('click', () => {
+        finderMode = finderMode === k ? null : k;
+        $('finder-input').value = '';
+        renderFinder();
+    }));
+    $('finder-results').addEventListener('click', e => {
+        const a = e.target.closest('[data-go]');
+        if (!a) return;
+        e.preventDefault();
+        choose(+a.dataset.go);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
     // selling in Realm Idle (other tab) updates what you own here
     window.addEventListener('storage', e => { if (e.key === 'ui:idle' && current) { renderStats(); renderPool(); } });
     window.addEventListener('focus', () => { if (current) { renderStats(); renderPool(); } });
