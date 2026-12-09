@@ -1070,3 +1070,227 @@ footer a[href*="buymeacoffee"] { display: inline-block; }
     .top-controls .game-link { flex: 1; text-align: center; }
     .game-links-top { justify-content: center; padding: 12px 10px 0; }
 }
+
+/* ===== Realm Idle ===== */
+.idle-wrap { max-width: 900px; margin: 0 auto; padding: 0 14px 30px; }
+.fame-ico { color: #f5c542; }
+.idle-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #1e1e2e; border: 1px solid #333; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+.idle-fame { font-size: 22px; }
+.idle-fame b { color: #f5c542; }
+.idle-fame small { color: #999; font-size: 13px; }
+.idle-pet-mini { color: #ccc; font-size: 14px; }
+.idle-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.idle-tabs button { flex: 1; padding: 9px 6px; background: #222; color: #bbb; border: 1px solid #444; border-radius: 8px; font-weight: bold; cursor: pointer; min-width: 70px; }
+.idle-tabs button.active { background: #c8a951; color: #000; border-color: #c8a951; }
+.hero-sub { color: #999; font-size: 13px; }
+.hero-card { background: #1e1e2e; border: 1px solid #333; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+.hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.hero-cls { font-size: 18px; color: #fff; }
+.hero-kill { background: #3a1515; color: #ff8080; border: 1px solid #6b2525; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-weight: bold; }
+.hero-kill:hover { background: #5a1d1d; }
+.hero-gear { display: flex; gap: 8px; margin: 12px 0; align-items: center; flex-wrap: wrap; }
+.gear-slot { position: relative; width: 58px; height: 58px; border-radius: 8px; background: #151520; border: 2px dashed #444; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.gear-slot img { width: 44px; height: 44px; image-rendering: pixelated; }
+.gear-slot .slot-empty { color: #666; font-size: 10px; }
+.gear-slot.t-white, .gear-slot.t-cyan, .gear-slot.t-st, .gear-slot.t-shiny { border-style: solid; }
+.gear-slot.t-white { border-color: #ddd; } .gear-slot.t-cyan { border-color: #3fd0e0; }
+.gear-slot.t-st { border-color: #ff9a2e; } .gear-slot.t-shiny { border-color: #e07bff; box-shadow: 0 0 8px rgba(224,123,255,.5); }
+.gear-slot .ench { position: absolute; right: 2px; bottom: 0; font-size: 12px; font-weight: bold; color: #7df9ff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.set-badge { background: #ff9a2e; color: #000; font-weight: bold; font-size: 12px; border-radius: 10px; padding: 3px 8px; }
+.hero-run select { width: 100%; padding: 8px; background: #111; color: #eee; border: 1px solid #555; border-radius: 6px; }
+.run-info { font-size: 13px; color: #bbb; margin: 8px 0; }
+.risk-low { color: #6fdc6f; } .risk-mid { color: #f5c542; } .risk-high { color: #ff6060; font-weight: bold; }
+.hero-run-btns { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 8px; }
+.hero-run-btns .sim-open { padding: 9px 22px; }
+.idle-check { color: #ccc; font-size: 14px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.idle-check input { accent-color: #c8a951; }
+.run-label { display: flex; justify-content: space-between; color: #eee; font-weight: bold; margin-bottom: 6px; }
+.run-left { color: #f5c542; font-variant-numeric: tabular-nums; }
+.run-bar { height: 10px; background: #111; border-radius: 6px; overflow: hidden; border: 1px solid #333; }
+.run-fill { height: 100%; background: linear-gradient(90deg, #c8a951, #f5c542); transition: width 1s linear; }
+.pet-fill { background: linear-gradient(90deg, #4fc3f7, #b388ff); transition: none; }
+.class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; margin-top: 10px; }
+.class-btn { padding: 8px 4px; background: #222; color: #c8a951; border: 1px solid #555; border-radius: 6px; cursor: pointer; font-weight: bold; }
+.class-btn:hover { background: #c8a951; color: #000; }
+.idle-log { background: #161620; border: 1px solid #2a2a3a; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #ccc; }
+.idle-log div { padding: 3px 0; border-bottom: 1px solid #222; }
+.idle-log small { color: #777; }
+.vault-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; color: #ddd; }
+.vault-bulk { display: flex; gap: 8px; flex-wrap: wrap; }
+.vault-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.vault-filter button { padding: 5px 12px; background: #222; color: #bbb; border: 1px solid #444; border-radius: 14px; cursor: pointer; }
+.vault-filter button.active { background: #c8a951; color: #000; }
+.vault-list { display: flex; flex-direction: column; gap: 6px; }
+.vault-row { display: flex; align-items: center; gap: 10px; background: #1a1a26; border: 1px solid #2c2c3c; border-radius: 8px; padding: 6px 8px; }
+.vault-row img { width: 40px; height: 40px; image-rendering: pixelated; flex: none; }
+.vault-name { flex: 1; color: #eee; font-size: 14px; min-width: 0; }
+.vault-name small { color: #f5c542; }
+.vault-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.vault-btns button, .pet-btns button, .shop-row button { padding: 6px 10px; background: #2a2a3a; color: #f5c542; border: 1px solid #555; border-radius: 6px; cursor: pointer; font-weight: bold; white-space: nowrap; }
+.vault-btns button:disabled, .shop-row button:disabled, .tool-btn:disabled { opacity: .4; cursor: not-allowed; }
+.vault-empty { padding: 20px; text-align: center; }
+.vault-empty a { color: #c8a951; }
+.tier-chip { font-size: 11px; padding: 1px 6px; border-radius: 8px; font-weight: bold; background: #333; color: #ddd; }
+.t-white.tier-chip { background: #eee; color: #000; } .t-cyan.tier-chip { background: #3fd0e0; color: #000; }
+.t-red.tier-chip { background: #ff4d4d; color: #000; } .t-st.tier-chip { background: #ff9a2e; color: #000; }
+.t-shiny.tier-chip { background: #e07bff; color: #000; }
+.pet-help { margin-bottom: 8px; }
+.pet-bonus { color: #ddd; margin-bottom: 10px; }
+.pet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.pet-card { background: #1e1e2e; border: 2px solid #444; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.pet-card.active { box-shadow: 0 0 0 2px #c8a951; }
+.pet-top { color: #fff; }
+.pet-lvl { color: #ddd; }
+.pet-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fuse-btn { background: #3a2a5a !important; color: #e0b0ff !important; border-color: #8a5ad0 !important; }
+.active-tag { color: #6fdc6f; font-weight: bold; font-size: 13px; }
+.r-common { color: #cfcfcf; } .r-uncommon { color: #6fdc6f; } .r-rare { color: #4fa3ff; } .r-legendary { color: #ffb02e; } .r-divine { color: #ff5ce1; }
+.r-border-common { border-color: #777; } .r-border-uncommon { border-color: #4caf50; } .r-border-rare { border-color: #2f7fe0; }
+.r-border-legendary { border-color: #ffb02e; } .r-border-divine { border-color: #ff5ce1; }
+.shop-list { display: flex; flex-direction: column; gap: 8px; }
+.shop-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #1e1e2e; border: 1px solid #333; border-radius: 8px; padding: 10px 12px; color: #eee; }
+.shop-tip { margin: 12px 0; }
+.idle-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.idle-stats div { background: #161620; border: 1px solid #2a2a3a; border-radius: 8px; padding: 8px; text-align: center; }
+.idle-stats small { display: block; color: #888; font-size: 11px; }
+.idle-stats b { color: #f5c542; }
+.grave-list { display: flex; flex-direction: column; gap: 6px; }
+.grave-row { background: #1a1a22; border: 1px solid #2c2c36; border-radius: 8px; padding: 8px 10px; color: #ddd; }
+.grave-when { color: #777; float: right; }
+.idle-modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.idle-modal-box { position: relative; background: #1b1b28; border: 1px solid #c8a951; border-radius: 12px; padding: 16px; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; color: #eee; }
+.idle-modal-box h3 { margin: 0 30px 12px 0; color: #c8a951; }
+.idle-modal-x { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #aaa; font-size: 20px; cursor: pointer; }
+.modal-sub { margin: 12px 0 8px; color: #bbb; }
+.ench-txt { color: #7df9ff; }
+.match { color: #ff9a2e; }
+@media (max-width: 600px) {
+    .idle-stats { grid-template-columns: repeat(2, 1fr); }
+    .vault-row { flex-wrap: wrap; }
+    .vault-btns { width: 100%; }
+    .vault-btns button { flex: 1; }
+    .gear-slot { width: 52px; height: 52px; }
+}
+
+/* ===== Item rarity (Uncommon / Rare / Legendary / Divine) ===== */
+.rar-chip { display: inline-block; font-size: 11px; font-weight: bold; padding: 1px 7px; border-radius: 8px; vertical-align: middle; }
+.rar-0 { background: #444; color: #ddd; }
+.rar-1 { background: #1f3d22; color: #6fdc6f; border: 1px solid #4caf50; }
+.rar-2 { background: #16284a; color: #6fb1ff; border: 1px solid #3c8cff; }
+.rar-3 { background: #2e1a4a; color: #c890ff; border: 1px solid #a45cff; }
+.rar-4 { background: #3d3010; color: #ffd84d; border: 1px solid #ffcc33; box-shadow: 0 0 8px rgba(255,204,51,.6); }
+.rar-chip img { height: 9px; width: auto; image-rendering: pixelated; margin-right: 4px; vertical-align: -1px; }
+.coll-bar .divine { background: linear-gradient(90deg, #ffcc33, #fff2a8); }
+.sim-result.divine .sim-drop { filter: drop-shadow(0 0 10px #ffd84d) drop-shadow(0 0 4px #ff5ce1); }
+#sim-stage.flash-legend { animation: flashLegend 1.4s ease-out; }
+#sim-stage.flash-divine { animation: flashDivine 1.6s ease-out; }
+@keyframes flashLegend { 0% { box-shadow: 0 0 0 0 rgba(255,176,46,.9); } 100% { box-shadow: 0 0 40px 10px rgba(255,176,46,0); } }
+@keyframes flashDivine { 0%, 40% { box-shadow: 0 0 60px 20px rgba(255,92,225,.8); background-color: rgba(255,216,77,.12); } 100% { box-shadow: 0 0 0 0 rgba(255,92,225,0); } }
+
+/* Realm Idle: stars, events, abilities, awards, rarity */
+.idle-stars { font-size: 18px; font-weight: bold; color: #eee; }
+.idle-stars small { color: #888; font-size: 12px; }
+.idle-event { margin: -4px 0 12px; font-size: 14px; }
+.ev-on { padding: 8px 12px; border-radius: 8px; background: linear-gradient(90deg, #3a1d5a, #1e1e2e); border: 1px solid #8a5ad0; color: #eee; animation: evPulse 2s infinite; }
+.ev-on.ev-angry { background: linear-gradient(90deg, #5a1515, #1e1e2e); border-color: #ff4d4d; }
+.ev-on.ev-double { background: linear-gradient(90deg, #4a3a10, #1e1e2e); border-color: #f5c542; }
+.ev-on.ev-lucky { background: linear-gradient(90deg, #12401f, #1e1e2e); border-color: #4caf50; }
+.ev-off { color: #888; font-size: 13px; text-align: right; }
+.ev-left { color: #f5c542; font-weight: bold; font-variant-numeric: tabular-nums; }
+@keyframes evPulse { 50% { box-shadow: 0 0 12px rgba(138,90,208,.6); } }
+.cls-stars { color: #8ab4ff; font-size: 13px; letter-spacing: 1px; }
+.cls-stars .dim { color: #444; }
+.class-btn .cls-stars { font-size: 11px; }
+.pet-top { display: flex; align-items: center; gap: 10px; }
+.pet-img { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
+.pet-emoji { display: inline-flex; align-items: center; justify-content: center; font-size: 30px; background: #151520; border-radius: 8px; }
+.pet-mini-img { width: 22px; height: 22px; image-rendering: pixelated; vertical-align: middle; font-size: 16px; }
+.pet-abils { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #ccc; }
+.abil b { color: #7df9ff; }
+.abil.locked { color: #666; }
+.abil.locked b { color: #777; }
+.idle-h3 { color: #c8a951; margin: 18px 0 8px; font-size: 17px; }
+.skin-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.skin { width: 48px; height: 48px; background: #151520; border: 1px solid #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.skin img { width: 40px; height: 40px; image-rendering: pixelated; }
+.skin.unseen img { filter: brightness(0); opacity: .5; }
+.star-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 8px; }
+.star-cell { background: #1a1a26; border: 1px solid #2c2c3c; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; color: #eee; font-size: 13px; }
+.star-cell small { color: #777; }
+.ach-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.ach { display: flex; align-items: center; gap: 10px; background: #1a1a22; border: 1px solid #2c2c36; border-radius: 8px; padding: 8px 10px; color: #999; }
+.ach.done { color: #eee; border-color: #c8a951; background: #22201a; }
+.ach > div { flex: 1; }
+.ach-ico { font-size: 20px; }
+.ach-rew { color: #f5c542; font-weight: bold; font-size: 13px; white-space: nowrap; }
+.vault-note { margin: -4px 0 8px; }
+.vault-filter button.rf-1.active { background: #3fae4a; } .vault-filter button.rf-2.active { background: #3c8cff; }
+.vault-filter button.rf-3.active { background: #ffb02e; } .vault-filter button.rf-4.active { background: #ff5ce1; }
+.divine-row { border-color: #ff5ce1; box-shadow: 0 0 10px rgba(255,92,225,.25) inset; }
+.divine-img { filter: drop-shadow(0 0 4px #ffd84d) drop-shadow(0 0 2px #ff5ce1); }
+.gear-slot.gr-1 { box-shadow: 0 0 0 2px #3fae4a inset; } .gear-slot.gr-2 { box-shadow: 0 0 0 2px #3c8cff inset; }
+.gear-slot.gr-3 { box-shadow: 0 0 0 2px #ffb02e inset, 0 0 8px rgba(255,176,46,.5); }
+.gear-slot.gr-4 { box-shadow: 0 0 0 2px #ff5ce1 inset, 0 0 12px rgba(255,92,225,.7); }
+
+/* Realm Idle: rarity icons (like in game), enchant slots, families */
+.item-wrap { position: relative; display: inline-block; line-height: 0; flex: none; }
+.item-wrap .rar-ico { position: absolute; right: -3px; bottom: -3px; width: auto; height: 12px; image-rendering: pixelated; }
+.gear-slot .item-wrap .rar-ico { right: -2px; bottom: -2px; height: 13px; }
+.rname-1 { color: #6fdc6f; } .rname-2 { color: #6fb1ff; } .rname-3 { color: #c890ff; } .rname-4 { color: #ffd84d; text-shadow: 0 0 6px rgba(255,204,51,.6); }
+.ench-slots { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
+.ench-slots i { width: 11px; height: 11px; border-radius: 2px; border: 1px solid #555; background: #111; }
+.ench-slots i.on { background: #4caf50; border-color: #8f8; }
+.ench-slots i.none { opacity: .2; }
+.gear-slot .ench { color: #6fdc6f; font-size: 9px; letter-spacing: -1px; left: 3px; right: auto; }
+.divine-row { border-color: #ffcc33 !important; box-shadow: 0 0 10px rgba(255,204,51,.2) inset !important; }
+.divine-img { filter: drop-shadow(0 0 4px #ffcc33) !important; }
+.gear-slot.gr-1 { box-shadow: 0 0 0 2px #4caf50 inset; } .gear-slot.gr-2 { box-shadow: 0 0 0 2px #3c8cff inset; }
+.gear-slot.gr-3 { box-shadow: 0 0 0 2px #a45cff inset, 0 0 8px rgba(164,92,255,.5); }
+.gear-slot.gr-4 { box-shadow: 0 0 0 2px #ffcc33 inset, 0 0 12px rgba(255,204,51,.7); }
+.vault-filter button.rf-3.active { background: #a45cff; } .vault-filter button.rf-4.active { background: #ffcc33; }
+.egg-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.egg-row .egg-btn { padding: 8px 10px; font-size: 14px; justify-content: center; }
+.egg-btn { display: inline-flex; align-items: center; gap: 6px; }
+.egg-btn img { width: 26px; height: 26px; image-rendering: pixelated; }
+.skin-fam { display: flex; align-items: center; gap: 6px; color: #ccc; margin: 10px 0 6px; font-weight: bold; }
+.skin-fam img { width: 24px; height: 24px; image-rendering: pixelated; }
+.pet-img { object-fit: contain; }
+.skin img { object-fit: contain; }
+
+/* Realm Idle: levels, 8/8 stats, potions, dungeon tiers */
+.hero-lvl { background: #2a2a3a; color: #f5c542; font-weight: bold; font-size: 12px; padding: 2px 7px; border-radius: 8px; vertical-align: 2px; }
+.max-badge { background: linear-gradient(90deg, #ffcc33, #fff2a8); color: #000; font-weight: bold; font-size: 12px; padding: 2px 7px; border-radius: 8px; vertical-align: 2px; }
+.xp-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #aaa; margin-bottom: 8px; }
+.xp-row .run-bar { flex: 1; height: 8px; }
+.xp-fill { background: linear-gradient(90deg, #4caf50, #a5f27b); transition: none; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+.stat-cell { background: #151520; border: 1px solid #2a2a3a; border-radius: 6px; padding: 4px 6px; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #bbb; }
+.stat-cell span { width: 28px; font-weight: bold; }
+.stat-cell small { width: 34px; text-align: right; color: #888; }
+.stat-bar { flex: 1; height: 6px; background: #0c0c12; border-radius: 3px; overflow: hidden; }
+.stat-bar i { display: block; height: 100%; background: #c8a951; }
+.stat-cell.maxed { border-color: #ffcc33; }
+.stat-cell.maxed small { color: #ffd84d; font-weight: bold; }
+.stat-cell.maxed .stat-bar i { background: #ffd84d; }
+.drink-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.pot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #161620; border: 1px solid #2a2a3a; border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; color: #ddd; font-size: 13px; }
+.pot-cell { display: inline-flex; align-items: center; gap: 2px; font-weight: bold; }
+.pot-cell img { width: 22px; height: 22px; image-rendering: pixelated; }
+.pot-cell small { color: #f5c542; font-size: 10px; margin-left: 2px; }
+.pot-cell.empty { opacity: .35; }
+.tier-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tier-bar span { font-size: 12px; padding: 4px 9px; border-radius: 12px; font-weight: bold; }
+.tier-chip-open { background: #23361f; color: #8fe08a; border: 1px solid #4caf50; }
+.tier-chip-locked { background: #1c1c24; color: #666; border: 1px solid #333; }
+.tier-bar small { color: #bbb; font-weight: normal; margin-left: 4px; }
+.lock-info { color: #ff9a9a !important; }
+.sim-run:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 600px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+.coll-note { font-size: 12px; margin-top: 6px; } .coll-note a { color: #c8a951; }
+.sell-all-btn { border-color: #ff6060 !important; color: #ff9a9a !important; }
+.chest-ico { height: 12px; image-rendering: pixelated; vertical-align: 0; }
+.chest-reveal { text-align: center; padding: 10px; }
+.chest-reveal .item-wrap img:first-child { width: 96px; height: 96px; image-rendering: pixelated; }
+.chest-reveal .item-wrap .rar-ico { height: 22px; right: -8px; bottom: -6px; }
+.chest-reveal p { font-size: 18px; font-weight: bold; }

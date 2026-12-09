@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Realm Idle – AFK RotMG Idle Game | ROTMG Tracker</title>
+    <meta name="description" content="An idle Realm of the Mad God fan game. Equip your Bag Sim loot, send characters into dungeons while you are away, earn fame, feed and fuse pets, enchant gear.">
+    <link rel="canonical" href="https://rotmgtracker.com/idle">
+    <meta name="theme-color" content="#121212">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ROTMG Tracker">
+    <meta property="og:title" content="Realm Idle – AFK RotMG">
+    <meta property="og:description" content="Send your characters into dungeons while you are away. Earn fame, fuse pets, enchant gear.">
+    <meta property="og:url" content="https://rotmgtracker.com/idle">
+    <meta property="og:image" content="https://rotmgtracker.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="rotmg sheet/whbaic.png">
+</head>
+<body class="game-page">
+    <h1 class="visually-hidden">Realm Idle</h1>
+
+    <div class="game-links game-links-top">
+            <a class="game-link" href="daily.html">Daily Guess</a>
+            <a class="game-link" href="sim.html">Bag Sim</a>
+            <a class="game-link active" href="idle.html">Realm Idle</a>
+    </div>
+
+    <div class="page-nav">
+        <a class="nav-btn" href="index.html">ST Sets</a>
+        <a class="nav-btn" href="shiny.html">Shiny</a>
+        <a class="nav-btn" href="whitebags.html">White Bags</a>
+    </div>
+
+    <main class="idle-wrap">
+        <div class="dg-title">
+            <h2>Realm Idle</h2>
+        </div>
+
+        <div class="idle-bar">
+            <div class="idle-fame"><span class="fame-ico">★</span> <b id="idle-fame">0</b> <small>fame</small></div>
+            <div id="idle-stars" class="idle-stars" title="Class stars"></div>
+            <div id="idle-pet-mini" class="idle-pet-mini"></div>
+        </div>
+        <div id="idle-event" class="idle-event"></div>
+
+        <nav class="idle-tabs" id="idle-tabs">
+            <button type="button" data-tab="heroes" class="active">Heroes</button>
+            <button type="button" data-tab="vault">Vault</button>
+            <button type="button" data-tab="pet">Pets</button>
+            <button type="button" data-tab="shop">Shop</button>
+            <button type="button" data-tab="awards">Awards</button>
+            <button type="button" data-tab="grave">Graveyard</button>
+        </nav>
+
+        <section id="tab-heroes" class="idle-tab"></section>
+        <section id="tab-vault" class="idle-tab" hidden></section>
+        <section id="tab-pet" class="idle-tab" hidden></section>
+        <section id="tab-shop" class="idle-tab" hidden></section>
+        <section id="tab-awards" class="idle-tab" hidden></section>
+        <section id="tab-grave" class="idle-tab" hidden></section>
+
+        <div id="idle-modal" class="idle-modal" hidden>
+            <div class="idle-modal-box">
+                <button type="button" class="idle-modal-x" id="idle-modal-x" aria-label="Close">✕</button>
+                <div id="idle-modal-body"></div>
+            </div>
+        </div>
+
+        <p class="sim-note">Fan-made idle game. Items come from your Bag Sim. Runs keep going while you're away.</p>
+        <p id="dg-error" class="dg-error" hidden></p>
+    </main>
+
+    <div id="toast"></div>
+
+    <footer style="margin-top: 50px; padding: 20px; border-top: 1px solid #c8a951; text-align: center; background: rgba(0,0,0,0.3);">
+        <div style="margin-bottom: 15px;">
+            <p style="color: #c8a951; font-weight: bold;">Enjoying the tracker?</p>
+            <a href="https://buymeacoffee.com/malimate" target="_blank" rel="noopener"
+               style="background: #ffc439; color: black; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">
+                Support the Project (Buy Me a Coffee)
+            </a>
+        </div>
+        <div>
+            <p style="font-size: 14px;">Have ideas or found a bug?</p>
+            <a href="mailto:rotmgtracker1@gmail.com?subject=RotMG Tracker Idea" style="color: #00ffcc;">
+                Send me an Email
+            </a>
+        </div>
+        <p style="font-size: 11px; color: #666; margin-top: 20px;">
+            Fan-made tracker. Not affiliated with DECA Games or Realm of the Mad God. Item sprites belong to their owners.
+        </p>
+    </footer>
+
+    <script src="data-loader.js"></script>
+    <script src="idle.js"></script>
+</body>
+</html>

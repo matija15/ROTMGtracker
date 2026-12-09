@@ -15,6 +15,18 @@
     const BLUE_CHANCE = 1 / 14;      // stat potion
     const PURPLE_CHANCE = 1 / 6;
     const PINK_CHANCE = 1 / 3;
+    // Item rarity like the real game: each step is a new roll (Uncommon 50%, then Rare 37.5%, Legendary 25%, Divine 12.5%)
+    const RARITIES = ['Common', 'Uncommon', 'Rare', 'Legendary', 'Divine'];
+    const RARITY_UP = [0.5, 0.375, 0.25, 0.125];
+    function rollRarity(start) {
+        let r = start || 0;
+        while (r < 4 && Math.random() < RARITY_UP[r]) r++;
+        return r;
+    }
+    function addR(map, key, r) {
+        const a = map[key] || (map[key] = [0, 0, 0, 0, 0]);
+        a[r]++;
+    }
     const RED_CHANCE = 1 / 220;      // red bag: event items
     const CYAN_EXTRA_CHANCE = 1 / 70; // cyan UTs that are not on the White Bags page
     const PITY_MAX = 150;            // runs without orange/white -> next one is guaranteed
@@ -207,7 +219,7 @@
 
     function fresh() {
         return { runs: 0, whites: 0, shinies: 0, st: 0, dry: 0, worst: 0, pity: 0, boost: 0,
-                 loot: {}, stLoot: {}, xLoot: {}, bags: {}, best: null };
+                 loot: {}, stLoot: {}, xLoot: {}, lootR: {}, stLootR: {}, pots: {}, divine: 0, bags: {}, best: null };
     }
     function load() {
         try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return fresh(); }
@@ -360,7 +372,11 @@
             whites.forEach((w, i) => {
                 const isShiny = i === 0 && shiny;
                 const key = isShiny ? w.name + ' (Shiny)' : w.name;
+                const r = rollRarity(isShiny ? 2 : 0);          // shinies always drop at Rare or higher
                 stats.loot[key] = (stats.loot[key] || 0) + 1;
+                addR(stats.lootR, key, r);
+                if (r === 4) stats.divine++;
+                if (i === 0) res.rarity = r;
             });
             stats.whites += whites.length;
             if (shiny) stats.shinies++;
@@ -372,16 +388,26 @@
             else if (Math.random() < RED_CHANCE * mult) res = Object.assign({ kind: 'red' }, lootFor('red'));
             else if (Math.random() < CYAN_EXTRA_CHANCE * mult) res = Object.assign({ kind: 'cyan' }, lootFor('cyan'));
             else if (Math.random() < BLUE_CHANCE * mult) res = Object.assign({ kind: 'blue' }, lootFor('blue'));
+            if (res && res.kind === 'blue' && /Potion of|Mystery Stat/.test(res.name)) {      // saved for Realm Idle (drink to max heroes)
+                stats.pots = stats.pots || {};
+                stats.pots[res.name] = (stats.pots[res.name] || 0) + 1;
+            }
             else if (Math.random() < PURPLE_CHANCE * mult) res = Object.assign({ kind: 'purple' }, lootFor('purple'));
             else if (Math.random() < PINK_CHANCE * mult) res = Object.assign({ kind: 'pink' }, lootFor('pink'));
             else res = Object.assign({ kind: 'brown' }, lootFor('brown'));
         }
         if (stPiece && res.kind !== 'orange') {            // ST dropped alongside a white
             stats.stLoot[stPiece.name] = (stats.stLoot[stPiece.name] || 0) + 1;
+            const r = rollRarity(0);
+            addR(stats.stLootR, stPiece.name, r);
+            if (r === 4) stats.divine++;
             stats.st++;
             res.alsoST = stPiece;
         } else if (res.kind === 'orange') {
             stats.stLoot[res.name] = (stats.stLoot[res.name] || 0) + 1;
+            res.rarity = rollRarity(0);
+            addR(stats.stLootR, res.name, res.rarity);
+            if (res.rarity === 4) stats.divine++;
             stats.st++;
         }
         if (res.kind === 'red' || (res.kind === 'cyan' && !whites.length)) {   // red / extra cyan go into the loot grid too
@@ -408,7 +434,8 @@
         else if (r.kind === 'orange') title = '<span class="orange-word">ST drop!</span> ' + esc(r.name);
         else if (r.kind === 'red') title = '<span class="bag-name red">Red bag!</span> ' + esc(r.name);
         else title = '<span class="bag-name ' + r.kind + '">' + BAGS[r.kind].label + '</span> · ' + esc(r.name);
-        return '<div class="sim-result ' + r.kind + '">' +
+        if (r.rarity > 0) title = '<span class="rar-chip rar-' + r.rarity + '"><img src="rotmg sheet/rarity/' + RARITIES[r.rarity].toLowerCase() + '.png" alt="">' + RARITIES[r.rarity] + '</span> ' + title;
+        return '<div class="sim-result ' + r.kind + (r.rarity === 4 ? ' divine' : '') + '">' +
             '<div class="sim-bag big ' + r.kind + '">' +
             (r.img ? '<img class="sim-drop" src="' + esc(r.img) + '" alt="">' : '') +
             bagImgTag(r.kind, 'sim-bag-img') + '</div>' +
@@ -484,6 +511,11 @@
             stage.querySelector('.sim-reel-result').innerHTML = resultHTML(result, wishNames());
             SOUNDS[result.kind]();
             celebrate(result.kind);
+            if (result.rarity >= 3) {
+                $('sim-stage').classList.add(result.rarity === 4 ? 'flash-divine' : 'flash-legend');
+                setTimeout(() => $('sim-stage').classList.remove('flash-divine', 'flash-legend'), 1600);
+                if (result.rarity === 4) { SOUNDS.shiny(); toast('🌟 DIVINE ' + result.name + '!'); }
+            }
             afterRuns([result]);
             busy = false;
             setButtons();
@@ -583,21 +615,42 @@
               (best.kind === 'shiny' ? 'Shiny ' : '') + esc(best.name) + '</b> <span class="sim-muted">run #' + best.run.toLocaleString() + ' · ' + esc(best.dungeon) + ' · ' + esc(best.date) + '</span>'
             : '<span class="sim-muted">Best drop: nothing yet</span>';
 
-        // collection
-        const gotWhites = Object.keys(stats.loot).filter(n => !/ \(Shiny\)$/.test(n)).length;
-        const gotShiny = Object.keys(stats.loot).filter(n => / \(Shiny\)$/.test(n)).length;
-        const gotST = Object.keys(stats.stLoot).length;
-        const bar = (got, total, cls) => '<div class="coll-row"><span>' + cls + '</span><div class="coll-bar"><div class="' + cls.toLowerCase() + '" style="width:' + (total ? got / total * 100 : 0) + '%"></div></div><b>' + got + ' / ' + total + '</b></div>';
-        $('sim-collection').innerHTML = bar(gotWhites, totals.whites, 'UTs') + bar(gotST, totals.st, 'ST') + bar(gotShiny, totals.shiny, 'Shiny');
-
-        // loot grid
-        const items = [];
-        Object.keys(stats.loot).forEach(n => {
-            const shiny = / \(Shiny\)$/.test(n), base = n.replace(/ \(Shiny\)$/, '');
-            items.push({ n, kind: shiny ? 'shiny' : (easyNames.has(base) ? 'cyan' : 'white'), img: shiny ? shinyImg.get(base) : whiteImg.get(base), c: stats.loot[n] });
+        // Realm Idle: items sold / fed / lost there are gone, items heroes found there count
+        let idle = {};
+        try { idle = JSON.parse(localStorage.getItem('ui:idle')) || {}; } catch (e) {}
+        const usedB = {}, foundB = {}, usedR = {}, foundR = {};
+        const sumUp = (src, byBase, byKey) => Object.keys(src || {}).forEach(k => {
+            const i = k.lastIndexOf('#');
+            const base = i < 0 ? k : k.slice(0, i);
+            byBase[base] = (byBase[base] || 0) + src[k];
+            byKey[i < 0 ? k + '#0' : k] = (byKey[i < 0 ? k + '#0' : k] || 0) + src[k];
         });
-        Object.keys(stats.stLoot).forEach(n => items.push({ n: n + ' (ST)', kind: 'orange', img: stImg.get(n), c: stats.stLoot[n] }));
-        Object.keys(stats.xLoot || {}).forEach(n => { const x = stats.xLoot[n]; items.push({ n, kind: x.k, img: x.img, c: x.c }); });
+        sumUp(idle.used, usedB, usedR);
+        sumUp(idle.found, foundB, foundR);
+        const left = (key, c) => (c || 0) + (foundB[key] || 0) - (usedB[key] || 0);
+
+        // collection = what you OWN right now (sell it and it drops out)
+        const whiteKeys = new Set(Object.keys(stats.loot).concat(Object.keys(foundB).filter(k => !/^(st|x):/.test(k))));
+        let gotWhites = 0, gotShiny = 0, gotST = 0, gotDivine = 0;
+        whiteKeys.forEach(k => { if (left(k, stats.loot[k]) > 0) { if (/ \(Shiny\)$/.test(k)) gotShiny++; else gotWhites++; } });
+        Object.keys(stats.stLoot).forEach(k => { if (left('st:' + k, stats.stLoot[k]) > 0) gotST++; });
+        const divLeft = (key, simCount) => (simCount || 0) + (foundR[key + '#4'] || 0) - (usedR[key + '#4'] || 0) > 0;
+        whiteKeys.forEach(k => { if (divLeft(k, ((stats.lootR || {})[k] || [])[4])) gotDivine++; });
+        Object.keys(stats.stLoot).forEach(k => { if (divLeft('st:' + k, ((stats.stLootR || {})[k] || [])[4])) gotDivine++; });
+        const bar = (got, total, cls) => '<div class="coll-row"><span>' + cls + '</span><div class="coll-bar"><div class="' + cls.toLowerCase() + '" style="width:' + (total ? Math.min(100, got / total * 100) : 0) + '%"></div></div><b>' + got + ' / ' + total + '</b></div>';
+        $('sim-collection').innerHTML = bar(gotWhites, totals.whites, 'UTs') + bar(gotST, totals.st, 'ST') + bar(gotShiny, totals.shiny, 'Shiny') +
+            bar(gotDivine, totals.whites + totals.st + totals.shiny, 'Divine') +
+            '<div class="sim-muted coll-note">Only items you still own count. Sell them in <a href="idle.html">Realm Idle</a> for fame, then grind them back with better rarity!</div>';
+
+        // loot grid (what you still own)
+        const items = [];
+        whiteKeys.forEach(n => {
+            const shiny = / \(Shiny\)$/.test(n), base = n.replace(/ \(Shiny\)$/, '');
+            items.push({ n, kind: shiny ? 'shiny' : (easyNames.has(base) ? 'cyan' : 'white'), img: shiny ? shinyImg.get(base) : whiteImg.get(base), c: left(n, stats.loot[n]) });
+        });
+        Object.keys(stats.stLoot).forEach(n => items.push({ n: n + ' (ST)', kind: 'orange', img: stImg.get(n), c: left('st:' + n, stats.stLoot[n]) }));
+        Object.keys(stats.xLoot || {}).forEach(n => { const x = stats.xLoot[n]; items.push({ n, kind: x.k, img: x.img, c: left('x:' + n, x.c) }); });
+        for (let i = items.length - 1; i >= 0; i--) if (items[i].c <= 0 || !items[i].img) items.splice(i, 1);
         items.sort((a, b) => RANK(b.kind) - RANK(a.kind) || b.c - a.c || a.n.localeCompare(b.n));
         $('sim-loot').innerHTML = items.length ? items.map(it =>
             '<div class="sim-loot-item ' + it.kind + '" title="' + esc(it.n) + '"><img src="' + esc(it.img || '') + '" alt="">' +
