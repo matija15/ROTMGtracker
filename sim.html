@@ -55,6 +55,16 @@
             </div>
         </div>
 
+        <div class="sim-finder">
+            <input type="search" id="finder-input" placeholder="🔍 Find an item or dungeon…" autocomplete="off">
+            <div class="finder-chips">
+                <button type="button" id="find-miss-white" class="finder-chip">⬜ Missing whites</button>
+                <button type="button" id="find-miss-st" class="finder-chip">🟧 Missing ST</button>
+                <button type="button" id="find-miss-shiny" class="finder-chip">✨ Missing shinies</button>
+            </div>
+            <div id="finder-results" class="finder-results" hidden></div>
+        </div>
+
         <div class="sim-auto">
             <span class="sim-auto-title">Auto spin</span>
             <select id="auto-count" aria-label="How many spins">
@@ -117,7 +127,7 @@
             <p style="color: #c8a951; font-weight: bold;">Enjoying the tracker?</p>
             <a href="https://buymeacoffee.com/malimate" target="_blank" rel="noopener"
                style="background: #ffc439; color: black; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">
-                Support the Project (Buy Me a Coffee)
+                ☕ Support
             </a>
         </div>
         <div>
@@ -134,5 +144,7 @@
     <script src="data-loader.js"></script>
     <script src="sim.js"></script>
     <script src="extras.js"></script>
+    <script src="support.js"></script>
+    <script src="transfer.js"></script>
 </body>
 </html>

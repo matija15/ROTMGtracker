@@ -30,7 +30,8 @@
     const RED_CHANCE = 1 / 220;      // red bag: event items
     const CYAN_EXTRA_CHANCE = 1 / 70; // cyan UTs that are not on the White Bags page
     const PITY_MAX = 150;            // runs without orange/white -> next one is guaranteed
-    const BOOST_RUNS = 10;
+    const BOOST_RUNS = 50;
+    const BOOST_COST = 100;                 // Realm Idle fame
     const BOOST_MULT = 1.5;
 
     const SAVE_KEY = 'ui:sim';
@@ -213,6 +214,9 @@
     let current = null;
     let busy = false;               // reel spinning / instant animation
     let auto = null;                // running auto-run state
+    // like the game: shinies are always Rare or better; Kendo Stick & Jewel Eye Katana shinies are always Divine
+    const DIVINE_SHINY = new Set(['Kendo Stick', 'Jewel Eye Katana']);
+    const shinyMinR = name => DIVINE_SHINY.has(name) ? 4 : 2;
     let stats = load();
     let soundOn = localStorage.getItem(SOUND_KEY) !== 'off';
     const bagSrc = {};              // kind -> { src, filter }
@@ -222,12 +226,22 @@
                  loot: {}, stLoot: {}, xLoot: {}, lootR: {}, stLootR: {}, pots: {}, divine: 0, bags: {}, best: null };
     }
     function load() {
-        try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return fresh(); }
+        let st;
+        try { st = Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { st = fresh(); }
+        Object.keys(st.loot).forEach(k => {                // older shinies (from before rarity, or Common/Uncommon) → at least Rare
+            if (!/ \(Shiny\)$/.test(k)) return;
+            const lo = shinyMinR(k.replace(/ \(Shiny\)$/, ''));
+            const a = (st.lootR[k] || [0, 0, 0, 0, 0]).slice();
+            a[0] = Math.max(0, (st.loot[k] || 0) - a[1] - a[2] - a[3] - a[4]);
+            for (let i = 0; i < lo; i++) { if (lo === 4) st.divine += a[i]; a[lo] += a[i]; a[i] = 0; }
+            st.lootR[k] = a;
+        });
+        return st;
     }
     let saveTimer = null;
     function save(now) {
         clearTimeout(saveTimer);
-        const write = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(stats)); } catch (e) { /* ignore */ } };
+        const write = () => { if (window.RT_NO_SAVE) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(stats)); } catch (e) { /* ignore */ } };
         if (now) write(); else saveTimer = setTimeout(write, 400);
     }
     function toast(msg) {
@@ -310,9 +324,16 @@
         const sum = section.items.reduce((s, it) => s + 1 / (WHITE_RATE[it.difficulty] || WHITE_RATE.medium), 0);
         return { scale: sum > MAX_WHITE_CHANCE ? MAX_WHITE_CHANCE / sum : 1, any: Math.min(sum, MAX_WHITE_CHANCE) };
     }
+    // dungeon difficulty groups (RealmEye graves)
+    const DIFF_GROUPS = ['Realm & easy', 'Medium', 'Hard', 'Very hard', 'Endgame'];
+    const diffGroup = sec => { const g = sec.graves || 1; return g <= 2.5 ? 0 : g <= 4.5 ? 1 : g <= 6.5 ? 2 : g <= 8.5 ? 3 : 4; };
     function fillSelect() {
         const sel = $('sim-select');
-        sel.innerHTML = sections.map((s, i) => '<option value="' + i + '">' + esc(s.dungeon) + '</option>').join('');
+        const groups = DIFF_GROUPS.map(g => ({ g, list: [] }));
+        sections.forEach((sec, i) => groups[diffGroup(sec)].list.push(i));
+        sel.innerHTML = groups.filter(x => x.list.length).map(x =>
+            '<optgroup label="' + x.g + '">' + x.list.sort((a, b) => (sections[a].graves || 0) - (sections[b].graves || 0))
+                .map(i => '<option value="' + i + '">' + esc(sections[i].dungeon) + '</option>').join('') + '</optgroup>').join('');
         let last = parseInt(localStorage.getItem('ui:sim-dungeon'), 10);
         if (isNaN(last) || !sections[last]) last = sections.findIndex(s => /oryx/i.test(s.dungeon));
         if (last < 0) last = 0;
@@ -327,6 +348,12 @@
         renderPool();
     }
     // Realm Idle: items sold / fed / lost there are gone, items heroes found there count
+    function idleFame() {               // Realm Idle fame minus Loot Boosts it hasn't seen yet
+        let idle = {};
+        try { idle = JSON.parse(localStorage.getItem('ui:idle')) || {}; } catch (e) {}
+        const spent = Number(localStorage.getItem('ui:fame-spent')) || 0;
+        return Math.max(0, Math.floor((idle.fame || 0) - Math.max(0, spent - (idle.simSpentSeen || 0))));
+    }
     function idleDiff() {
         let idle = {};
         try { idle = JSON.parse(localStorage.getItem('ui:idle')) || {}; } catch (e) {}
@@ -343,17 +370,92 @@
         return { usedB, foundB, usedR, foundR, left };
     }
 
+    function missingIn(sec, left) {
+        const w = sec.items.filter(it => left(it.name, stats.loot[it.name]) <= 0).length;
+        const st = (stBySection.get(sec) || []).filter(it => left('st:' + it.name, stats.stLoot[it.name]) <= 0).length;
+        const sh = sec.items.filter(it => shinyImg.has(it.name) && left(it.name + ' (Shiny)', stats.loot[it.name + ' (Shiny)']) <= 0).length;
+        return { w, st, sh };
+    }
+    function missingLabel(sec, left) {
+        const m = missingIn(sec, left), parts = [];
+        if (m.w) parts.push('⬜ ' + m.w + ' white');
+        if (m.st) parts.push('🟧 ' + m.st + ' ST');
+        if (m.sh) parts.push('✨ ' + m.sh + ' shiny');
+        return parts.length ? '  —  missing: ' + parts.join(' · ') : '  ✓ complete';
+    }
+
+    // ---------- item finder: search + "show what I'm missing" ----------
+    let finderMode = null;            // null | 'white' | 'st' | 'shiny'
+    function allEntries(left) {
+        const out = [];
+        sections.forEach((sec, i) => {
+            sec.items.forEach(it => {
+                out.push({ kind: 'white', name: it.name, img: it.img, i, dungeon: sec.dungeon, have: left(it.name, stats.loot[it.name]) > 0 });
+                if (shinyImg.has(it.name)) out.push({ kind: 'shiny', name: it.name + ' (Shiny)', img: shinyImg.get(it.name), i, dungeon: sec.dungeon,
+                    have: left(it.name + ' (Shiny)', stats.loot[it.name + ' (Shiny)']) > 0 });
+            });
+            (stBySection.get(sec) || []).forEach(it => out.push({ kind: 'st', name: it.name, img: it.img, i, dungeon: sec.dungeon,
+                have: left('st:' + it.name, stats.stLoot[it.name]) > 0 }));
+        });
+        return out;
+    }
+    function renderFinder() {
+        const box = $('finder-results');
+        if (!box || !sections.length) return;
+        const { left } = idleDiff();
+        const all = allEntries(left);
+        const miss = k => new Set(all.filter(e => e.kind === k && !e.have).map(e => e.name)).size;
+        $('find-miss-white').textContent = '⬜ Missing whites (' + miss('white') + ')';
+        $('find-miss-st').textContent = '🟧 Missing ST (' + miss('st') + ')';
+        $('find-miss-shiny').textContent = '✨ Missing shinies (' + miss('shiny') + ')';
+        ['white', 'st', 'shiny'].forEach(k => $('find-miss-' + k).classList.toggle('active', finderMode === k));
+        const q = $('finder-input').value.trim().toLowerCase();
+        let list = [];
+        if (q.length >= 2) list = all.filter(e => e.name.toLowerCase().includes(q) || e.dungeon.toLowerCase().includes(q));
+        else if (finderMode) list = all.filter(e => e.kind === finderMode && !e.have);
+        else { box.innerHTML = ''; box.hidden = true; return; }
+        // same item in several dungeons → one row, all dungeons listed
+        const rows = new Map();
+        list.forEach(e => {
+            const k = e.kind + '|' + e.name;
+            const r = rows.get(k) || rows.set(k, Object.assign({}, e, { where: [] })).get(k);
+            if (!r.where.some(w => w.i === e.i)) r.where.push({ i: e.i, d: e.dungeon });
+        });
+        const arr = Array.from(rows.values()).sort((a, b) => a.have - b.have || a.name.localeCompare(b.name)).slice(0, 60);
+        box.hidden = false;
+        box.innerHTML = arr.length ? arr.map(r =>
+            '<div class="finder-row ' + (r.have ? 'have' : 'miss') + '"><img src="' + esc(r.img) + '" alt=""><div class="finder-name"><b class="' +
+            (r.kind === 'shiny' ? 'shiny-word' : r.kind === 'st' ? 'orange-word' : '') + '">' + esc(r.name) + (r.kind === 'st' ? ' (ST)' : '') + '</b>' +
+            '<span>' + (r.have ? '✓ you have it' : '✕ missing') + ' · drops in ' + r.where.map(w => '<a href="#" data-go="' + w.i + '">' + esc(w.d) + '</a>').join(', ') + '</span></div></div>').join('') +
+            (rows.size > 60 ? '<div class="sim-muted">…and ' + (rows.size - 60) + ' more, type to narrow it down</div>' : '')
+            : '<div class="sim-muted">Nothing found.</div>';
+    }
+
     function renderPool() {
         const ch = whiteChance(current);
         const st = stBySection.get(current) || [];
+        const { left } = idleDiff();
+        const hasShiny = n => left(n + ' (Shiny)', stats.loot[n + ' (Shiny)']) > 0;
+        const shinies = current.items.filter(it => shinyImg.has(it.name));
+        const shinyGot = shinies.filter(it => hasShiny(it.name)).length;
         $('sim-dungeon-meta').innerHTML =
             current.items.length + ' white' + (current.items.length === 1 ? '' : 's') +
             (st.length ? ' · <span class="orange-word">' + st.length + ' ST</span>' : '') +
+            (shinies.length ? ' · <span class="shiny-word">✨ ' + shinyGot + '/' + shinies.length + ' shiny</span>' : '') +
             ' · UT ~1 in ' + Math.max(1, Math.round(1 / ch.any));
-        const { left } = idleDiff();
         $('sim-pool').innerHTML =
             current.items.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + '" alt=""' + (left(it.name, stats.loot[it.name]) > 0 ? ' class="have"' : '') + '>').join('') +
-            st.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + ' (ST)" alt="" class="is-st' + (left('st:' + it.name, stats.stLoot[it.name]) > 0 ? ' have' : '') + '">').join('');
+            st.map(it => '<img src="' + esc(it.img) + '" title="' + esc(it.name) + ' (ST)" alt="" class="is-st' + (left('st:' + it.name, stats.stLoot[it.name]) > 0 ? ' have' : '') + '">').join('') +
+            (shinies.length ? '<span class="pool-break"></span>' + shinies.map(it => '<img src="' + esc(shinyImg.get(it.name)) + '" title="' + esc(it.name) + ' (Shiny)' + (hasShiny(it.name) ? '' : ' — missing') + '" alt="" class="is-shiny' + (hasShiny(it.name) ? ' have' : '') + '">').join('') : '');
+        // dropdown: what is still missing in each dungeon
+        const sel = $('sim-select');
+        Array.from(sel.options).forEach(opt => {
+            const sec = sections[+opt.value];
+            if (!sec) return;
+            const label = sec.dungeon + missingLabel(sec, left);
+            if (opt.textContent !== label) opt.textContent = label;
+        });
+        renderFinder();
     }
 
     // ---------- one run ----------
@@ -390,7 +492,7 @@
             whites.forEach((w, i) => {
                 const isShiny = i === 0 && shiny;
                 const key = isShiny ? w.name + ' (Shiny)' : w.name;
-                const r = rollRarity(isShiny ? 2 : 0);          // shinies always drop at Rare or higher
+                const r = rollRarity(isShiny ? shinyMinR(w.name) : 0);   // shinies always drop at Rare or higher (2 exceptions: Divine)
                 stats.loot[key] = (stats.loot[key] || 0) + 1;
                 addR(stats.lootR, key, r);
                 if (r === 4) stats.divine++;
@@ -432,7 +534,7 @@
             const x = stats.xLoot[res.name] || (stats.xLoot[res.name] = { k: res.kind, img: res.img, c: 0 });
             x.c++;
         }
-        if (RANK(res.kind) >= RANK('orange')) stats.pity = 0;
+        if (res.kind === 'orange' || res.kind === 'white' || res.kind === 'shiny' || res.alsoST) stats.pity = 0;   // only ST / white bags reset pity (not red)
         res.pity = pityHit;
         res.boosted = boosted;
         stats.bags[res.kind] = (stats.bags[res.kind] || 0) + 1;
@@ -618,7 +720,8 @@
         $('pity-fill').classList.toggle('full', pct >= 90);
         $('pity-text').textContent = stats.pity + ' / ' + PITY_MAX + (pct >= 100 ? ' — next run is guaranteed!' : '');
         const bb = $('boost-btn');
-        bb.textContent = stats.boost > 0 ? '🍀 Boost active: ' + stats.boost + ' runs left' : '🍀 Loot Boost (' + BOOST_RUNS + ' runs)';
+        bb.textContent = stats.boost > 0 ? '🍀 Boost active: ' + stats.boost + ' runs left' : '🍀 Loot Boost · ' + BOOST_RUNS + ' runs · ' + BOOST_COST + ' fame';
+        bb.title = 'You have ' + idleFame().toLocaleString() + ' fame in Realm Idle';
         bb.classList.toggle('active', stats.boost > 0);
 
         // bag counters
@@ -676,10 +779,12 @@
     $('sim-random').addEventListener('click', () => choose(Math.floor(Math.random() * sections.length)));
     $('boost-btn').addEventListener('click', () => {
         if (stats.boost > 0) { toast('Boost already active'); return; }
+        if (idleFame() < BOOST_COST) { toast('Loot Boost costs ' + BOOST_COST + ' fame. Earn fame in Realm Idle!'); return; }
+        try { localStorage.setItem('ui:fame-spent', String((Number(localStorage.getItem('ui:fame-spent')) || 0) + BOOST_COST)); } catch (e) { return; }
         stats.boost = BOOST_RUNS;
         save(true);
         renderStats();
-        toast('🍀 Loot Boost: better odds for the next ' + BOOST_RUNS + ' runs');
+        toast('🍀 Loot Boost bought (−' + BOOST_COST + ' fame): better odds for the next ' + BOOST_RUNS + ' runs');
     });
     function soundLabel() { $('sim-sound').textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off'; }
     $('sim-sound').addEventListener('click', () => {
@@ -699,6 +804,19 @@
         $('sim-stage').innerHTML = '<div class="sim-stage-empty">Press <b>Open</b> to spin</div>';
     });
     window.addEventListener('beforeunload', () => save(true));
+    $('finder-input').addEventListener('input', () => { if ($('finder-input').value.trim()) finderMode = null; renderFinder(); });
+    ['white', 'st', 'shiny'].forEach(k => $('find-miss-' + k).addEventListener('click', () => {
+        finderMode = finderMode === k ? null : k;
+        $('finder-input').value = '';
+        renderFinder();
+    }));
+    $('finder-results').addEventListener('click', e => {
+        const a = e.target.closest('[data-go]');
+        if (!a) return;
+        e.preventDefault();
+        choose(+a.dataset.go);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
     // selling in Realm Idle (other tab) updates what you own here
     window.addEventListener('storage', e => { if (e.key === 'ui:idle' && current) { renderStats(); renderPool(); } });
     window.addEventListener('focus', () => { if (current) { renderStats(); renderPool(); } });
