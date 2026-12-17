@@ -747,9 +747,10 @@
         ['bust', 'Bust!', 'Lose an item in Upgrade or Bust', 100, s => s.totals.busted >= 1],
         ['bust_100', 'Gambling Problem', 'Lose 100 items in Upgrade or Bust', 2000, s => s.totals.busted >= 100],
         ['jackpot', 'Jackpot', 'Get a Divine from Upgrade or Bust', 3000, s => s.totals.gambleDivine >= 1],
-        ['coin_10', 'High Roller', 'Win 10 casino games (Blackjack, Roulette, Mines)', 500, s => (s.totals.casinoWins || 0) >= 10],
+        ['coin_10', 'High Roller', 'Win 10 casino games (Blackjack, Roulette, Mines, Tower)', 500, s => (s.totals.casinoWins || 0) >= 10],
         ['bj_nat', 'Blackjack!', 'Get a natural Blackjack (Ace + 10)', 300, s => (s.totals.bjNat || 0) >= 1],
         ['roul_num', 'Lucky Number', 'Win a Roulette bet on a single number (36×)', 1000, s => (s.totals.roulNum || 0) >= 1],
+        ['tower_top', 'Oryx Slayer', 'Climb all 9 floors of the Oryx Tower', 2500, s => (s.totals.towerTop || 0) >= 1],
         ['mines_10x', 'Minesweeper', 'Cash out at 10× or more in Mines', 1500, s => (s.totals.minesBest || 0) >= 10],
         ['tradeup', 'Trade-Up', 'Do a trade-up', 200, s => s.totals.tradeups >= 1],
         ['tinker_1', 'Tinkerer', 'Finish a Tinkerer quest', 200, s => s.totals.quests >= 1],
@@ -1678,7 +1679,8 @@
         html += '<h3 class="idle-h3">🎲 Table Games</h3><div class="shop-list">' + [
             ['bj', '🃏 Blackjack', 'Beat the dealer to 21. Win pays 2×, Blackjack 2.5×.'],
             ['roul', '🎡 Roulette', 'A real table: put chips on as many numbers and spots as you like.'],
-            ['mines', '💣 Mines', 'Find white bags, dodge Oryx. Cash out any time.']
+            ['mines', '💣 Mines', 'Find white bags, dodge Oryx. Cash out any time.'],
+            ['tower', '🗼 Oryx Tower', 'Climb 9 floors of white bags. Pick wrong and Oryx gets you!']
         ].map(g => '<div class="shop-row"><div><b>' + g[1] + '</b><div class="hero-sub">' + g[2] + '</div></div><button type="button" data-act="game" data-game="' + g[0] + '"' + (live(g[0]) ? ' class="cg-live"' : '') + '>' + (live(g[0]) ? '▶ Continue' : 'Play') + '</button></div>').join('') + '</div>';
         html += '<h3 class="idle-h3">💥 Upgrade or Bust</h3><div class="shop-list"><div class="shop-row"><div><b>Risk an item for a better rarity</b><div class="hero-sub">' +
             GAMBLE_UP.map((c, r) => RAR[r].name + ' → ' + RAR[r + 1].name + ' <b>' + Math.round(c * 100) + '%</b>').join(' · ') + '. Fail = the item is gone.</div></div><button type="button" data-act="bust">Choose item</button></div></div>';
@@ -2169,10 +2171,10 @@
 
     function openGame(g) {
         curGame = g;
-        if (S.cg && !S.cg.done && S.cg.g !== g) { toast('Finish your ' + ({ bj: 'Blackjack hand', mines: 'Mines game' })[S.cg.g] + ' first.'); g = S.cg.g; }
+        if (S.cg && !S.cg.done && S.cg.g !== g) { toast('Finish your ' + ({ bj: 'Blackjack hand', mines: 'Mines game', tower: 'Oryx Tower climb' })[S.cg.g] + ' first.'); g = S.cg.g; }
         modalOpen = () => {
             if (cgSpin || bjBusy) return;
-            setBody(g === 'bj' ? bjView() : g === 'roul' ? rlView() : minesView());
+            setBody(g === 'bj' ? bjView() : g === 'roul' ? rlView() : g === 'tower' ? towerView() : minesView());
         };
         $('idle-modal-body').onclick = e => {
             const c = e.target.closest('[data-chip]');
@@ -2181,6 +2183,7 @@
             if (!b || b.disabled) return;
             if (g === 'bj') { if (bjBusy) return; bjAct(b.dataset.cg); }
             if (g === 'roul') rlAct(b.dataset.cg, b.dataset.v);
+            if (g === 'tower') towerAct(b.dataset.cg, b.dataset.v);
             if (g === 'mines') {
                 if (b.dataset.cg === 'tile') {
                     const G = S.cg, t = +b.dataset.v;
@@ -2442,6 +2445,102 @@
         if (playing) html += '<div class="cg-btns"><button type="button" class="cg-go" data-cg="cash"' + (G.open.length ? '' : ' disabled') + '>💰 Cash out ' + (G.open.length ? fmt(Math.floor(G.bet * minesMult(G.open.length, G.m))) + ' ★' : '') + '</button></div>';
         else html += '<div class="cg-mines">Oryx count: ' + MINE_OPTS.map(n => '<button type="button" class="cg-chip' + (n === mineCount ? ' on' : '') + '" data-cg="count" data-v="' + n + '">' + n + '</button>').join('') + '</div>' +
             betBar(false) + '<div class="cg-btns"><button type="button" class="cg-go" data-cg="start">💣 Start</button></div>';
+        return html;
+    }
+
+    // ---- 🗼 Oryx Tower (9 floors; pick a white bag on each floor, dodge Oryx) ----
+    const TOWER_ROWS = 9;
+    const TOWER_D = [
+        { id: 'easy',   name: 'Easy',   cols: 4, safe: 3 },
+        { id: 'medium', name: 'Medium', cols: 3, safe: 2 },
+        { id: 'hard',   name: 'Hard',   cols: 3, safe: 1 }
+    ];
+    const DRAGON_IMG = 'rotmg sheet/mini/otmg.png', BAG_IMG = 'rotmg sheet/bags/white.png';
+    let towerDiff = 0, towerFx = null;      // towerFx = { row, col, t, kind: 'safe' | 'boom' | 'cash' | 'top' }
+    function towerMult(k, d) {
+        if (k <= 0) return 1;
+        const D = TOWER_D[d];
+        return Math.floor(0.97 * Math.pow(D.cols / D.safe, k) * 100) / 100;
+    }
+    function towerAct(a, v) {
+        const G = S.cg && S.cg.g === 'tower' ? S.cg : null;
+        if (a === 'diff' && (!G || G.done)) { towerDiff = +v; return; }
+        if (a === 'start' && (!G || G.done)) {
+            const bet = takeBet();
+            if (!bet) return;
+            const D = TOWER_D[towerDiff];
+            const rows = Array.from({ length: TOWER_ROWS }, () => shuffle(Array.from({ length: D.cols }, (_, i) => i)).slice(0, D.cols - D.safe));
+            S.cg = { g: 'tower', bet, d: towerDiff, rows, pick: [], done: false };
+            towerFx = { row: -1, t: Date.now(), kind: 'start' };
+            save();
+            return;
+        }
+        if (!G || G.done) return;
+        if (a === 'random') { a = 'tile'; v = Math.floor(Math.random() * TOWER_D[G.d].cols); }
+        if (a === 'tile') {
+            const row = G.pick.length, col = +v;
+            G.pick.push(col);
+            if (G.rows[row].includes(col)) {
+                G.done = true; G.boom = row; G.back = 0;
+                towerFx = { row, col, t: Date.now(), kind: 'boom' };
+                settle('🗼 Oryx Tower', G.bet, 0, 'Oryx on floor ' + (row + 1));
+                return;
+            }
+            towerFx = { row, col, t: Date.now(), kind: 'safe' };
+            if (G.pick.length < TOWER_ROWS) { save(); return; }
+            a = 'cash';
+        }
+        if (a === 'cash' && G.pick.length) {
+            const mult = towerMult(G.pick.length, G.d);
+            G.done = true; G.mult = mult; G.back = Math.floor(G.bet * mult);
+            const top = G.pick.length === TOWER_ROWS;
+            if (top) S.totals.towerTop = (S.totals.towerTop || 0) + 1;
+            S.totals.towerBest = Math.max(S.totals.towerBest || 0, mult);
+            if (!top) towerFx = { row: -1, t: Date.now(), kind: 'cash' };
+            settle('🗼 Oryx Tower', G.bet, G.back, (top ? 'reached the top' : 'cashed out on floor ' + G.pick.length) + ' at ' + mult + '×');
+        }
+    }
+    function towerView() {
+        const G = S.cg && S.cg.g === 'tower' ? S.cg : null, playing = G && !G.done;
+        const d = G ? G.d : towerDiff, D = TOWER_D[d];
+        const fx = towerFx && Date.now() - towerFx.t < 1500 ? towerFx : null;
+        const cur = playing ? G.pick.length : -1;
+        let html = '<h3>🗼 Oryx Tower</h3><div class="hero-sub">Each floor has ' + D.cols + ' spots: <b>' + D.safe + ' white bag' + (D.safe > 1 ? 's' : '') + '</b> and <b>' + (D.cols - D.safe) + ' Oryx' + '</b>. Pick a bag to climb. Cash out any time, or reach the top for <b>' + fmt(towerMult(TOWER_ROWS, d)) + '×</b>!</div>';
+        if (G && G.done) {
+            const top = G.boom === undefined && G.pick.length === TOWER_ROWS;
+            html += '<div class="cg-result' + (G.boom !== undefined ? ' tw-lost' : top ? ' tw-top' : '') + '"><b>' + (G.boom !== undefined ? '💀 Oryx got you on floor ' + (G.boom + 1) + '!' : top ? '🏆 You reached the top! ' + G.mult + '×' : 'Cashed out on floor ' + G.pick.length + ' at ' + G.mult + '×') + '</b>' + netHtml(G.bet, G.back) + '</div>';
+        } else if (playing) {
+            const k = G.pick.length;
+            html += '<div class="cg-result"><b>Floor ' + k + ' / ' + TOWER_ROWS + ' · ' + towerMult(k, d) + '×</b><span class="hero-sub">next floor: ' + towerMult(k + 1, d) + '× · bet ' + fmt(G.bet) + ' ★</span></div>';
+        }
+        html += '<div class="tw-tower tw-c' + D.cols + (fx && fx.kind === 'boom' ? ' tw-shake' : '') + (G && G.done && G.boom === undefined && G.pick.length === TOWER_ROWS ? ' tw-won' : '') + '">' +
+            '<div class="tw-roof"><img src="' + esc(DRAGON_IMG) + '" alt=""' + (G && G.boom !== undefined ? ' class="tw-awake"' : '') + '></div>';
+        for (let r = TOWER_ROWS - 1; r >= 0; r--) {
+            const picked = G && r < G.pick.length ? G.pick[r] : -1;
+            const isCur = r === cur, passed = G && r < G.pick.length, show = G && G.done;
+            const cls = isCur ? ' cur' : passed ? (G.boom === r ? ' lost' : ' done') : '';
+            html += '<div class="tw-row' + cls + (isCur && fx && fx.row === r - 1 ? ' tw-rise' : '') + '"><span class="tw-mult">' + towerMult(r + 1, d) + '×</span><div class="tw-tiles">';
+            for (let c = 0; c < D.cols; c++) {
+                const dragon = G && G.rows[r].includes(c);
+                const mine = picked === c;
+                const fresh = fx && fx.row === r && fx.col === c;
+                let inner = '', tcls = 'tw-t';
+                if (mine) { inner = '<img src="' + esc(dragon ? DRAGON_IMG : BAG_IMG) + '" alt="">'; tcls += dragon ? ' boom' : ' open'; if (fresh) tcls += ' flip'; }
+                else if (show) { inner = '<img class="dim" src="' + esc(dragon ? DRAGON_IMG : BAG_IMG) + '" alt="">'; tcls += ' shown' + (dragon ? ' drg' : ''); }
+                const delay = show && !mine && fx ? ' style="animation-delay:' + (350 + (TOWER_ROWS - 1 - r) * 60 + c * 25) + 'ms"' : '';
+                if (show && !mine && fx) tcls += ' reveal';
+                html += '<button type="button" class="' + tcls + '"' + delay + (isCur ? ' data-cg="tile" data-v="' + c + '"' : ' disabled') + '>' + inner + '</button>';
+            }
+            html += '</div></div>';
+        }
+        html += '</div>';
+        if (playing) {
+            const k = G.pick.length;
+            html += '<div class="cg-btns"><button type="button" data-cg="random">🎲 Random</button><button type="button" class="cg-go" data-cg="cash"' + (k ? '' : ' disabled') + '>💰 Cash out' + (k ? ' ' + fmt(Math.floor(G.bet * towerMult(k, d))) + ' ★' : '') + '</button></div>';
+        } else {
+            html += '<div class="cg-mines">Difficulty: ' + TOWER_D.map((x, i) => '<button type="button" class="cg-chip' + (i === towerDiff ? ' on' : '') + '" data-cg="diff" data-v="' + i + '">' + x.name + ' <small>' + x.safe + '/' + x.cols + '</small></button>').join('') + '</div>' +
+                betBar(false) + '<div class="cg-btns"><button type="button" class="cg-go" data-cg="start">🗼 Start climbing</button></div>';
+        }
         return html;
     }
 
