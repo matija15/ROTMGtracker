@@ -1545,3 +1545,10 @@ footer a[href*="buymeacoffee"] { display: inline-block; }
 .rl-bar span { margin-right: auto; } .rl-bar b { color: #ffd84d; }
 .rl-bar button { padding: 7px 10px; border-radius: 8px; border: 1px solid #3a3a55; background: #23233a; color: #ddd; font-weight: bold; cursor: pointer; touch-action: manipulation; }
 .rl-bar button:disabled { opacity: .35; cursor: default; }
+
+/* pet feeding from the Pets tab */
+.pet-feedbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 12px; margin:8px 0 12px; border:1px solid rgba(255,170,80,.35); background:rgba(255,140,40,.08); border-radius:10px; }
+.pet-feedbar .tool-btn { font-weight:700; }
+.pet-btns .pet-feed-btn { background:#7a4a14; border-color:#c98a3a; color:#ffe2b8; font-weight:600; }
+.pet-btns .pet-feed-btn:hover:not(:disabled) { background:#93591a; }
+.pet-btns .pet-feed-btn:disabled { opacity:.45; }
