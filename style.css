@@ -1497,3 +1497,12 @@ footer a[href*="buymeacoffee"] { display: inline-block; }
 .trade-step button:disabled { opacity: .3; cursor: default; }
 .trade-step b { min-width: 16px; text-align: center; color: #ffd84d; }
 .vault-row.trade-on { background: #2a2540; border-color: #8a6cff; }
+
+/* realm idle: snappier taps on phones + real flip for Mines tiles */
+.mine-t, .cg-btns button, .cg-chip, .rl-b, .trade-step button, .idle-tab button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.mine-t { transform-style: preserve-3d; }
+.mine-t.flip { animation: mineFlip2 .42s cubic-bezier(.3,.7,.4,1); }
+.mine-t.flip img { animation: mineImgIn .42s ease-out; }
+.mine-t.flip.boom { animation: mineFlip2 .42s cubic-bezier(.3,.7,.4,1), mineShake .4s .45s; }
+@keyframes mineFlip2 { 0% { transform: perspective(500px) rotateY(180deg); background: #2c2c44; } 50% { transform: perspective(500px) rotateY(90deg) scale(1.06); } 100% { transform: perspective(500px) rotateY(0) scale(1); } }
+@keyframes mineImgIn { 0%, 45% { opacity: 0; transform: scale(.4); } 100% { opacity: 1; transform: scale(1); } }

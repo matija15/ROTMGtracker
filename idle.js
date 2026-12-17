@@ -54,7 +54,9 @@
     const DIFF_BONUS = { easy: 0, medium: 0, hard: 1, exalt: 2 };      // whites from harder dungeons are stronger
     const DIFF_SELL = { easy: 0, medium: 0, hard: 0, exalt: 0 };      // selling is cheap on purpose
     const ENCHANT_COST = [150, 600, 2000, 6000];                        // fame for enchant slot 1 … 4
-    const SLOT_COST = [0, 500, 2000, 6000, 15000, 40000];               // character slots
+    const SLOT_COST = [0, 500, 2000, 6000, 15000, 40000, 80000, 150000, 250000, 400000];   // character slots (10); VIP adds 5 more
+    const VIP_SLOTS = 5;
+    const isVipNow = () => { try { return !!(window.rotmgIsVip && window.rotmgIsVip()); } catch (e) { return false; } };
     const YARD_COST = [0, 0, 400, 1200, 3000, 8000, 20000];             // pet yard slots
     const EGG_COST = 150;
     const FORGE_COST = [1000, 2500, 5000, 10000];                       // upgrade rarity: → Uncommon, Rare, Legendary, Divine
@@ -734,7 +736,7 @@
         ['find_divine', 'Divine Intervention', 'A hero finds a Divine item', 2000, s => s.totals.findDivine >= 1],
         ['sim_divine', 'Bag Sim: Divine!', 'Get a Divine item in the Bag Sim', 500, () => (simStats().divine || 0) >= 1],
         ['sim_50k', 'Bag Sim Addict', 'Open 50,000 bags in the Bag Sim', 1000, () => (simStats().runs || 0) >= 50000],
-        ['max_slots', 'Full Roster', 'Buy every character slot', 1000, s => s.slots >= SLOT_COST.length],
+        ['max_slots', 'Full Roster', 'Buy every character slot', 1000, s => s.slots - (s.vipSlots || 0) >= SLOT_COST.length],
         ['max_speed', 'Speedrunner', 'Max out Faster runs', 1000, s => s.up.speed >= SPEED_COST.length],
         ['lvl20', 'Level 20', 'Get a hero to level 20', 100, s => s.totals.lvl20 >= 1],
         ['max8', '8/8!', 'Max all 8 stats on a hero', 1500, s => s.totals.max8 >= 1],
@@ -1545,7 +1547,9 @@
         const el = $('tab-shop');
         let html = '';
         html += '<div class="shop-list">';
-        html += shopRow('Character slot', 'Have ' + S.slots + '. More heroes running at once.', SLOT_COST[S.slots] || 0, 'buy-slot', S.slots >= SLOT_COST.length);
+        const bought = S.slots - (S.vipSlots || 0);
+        html += shopRow('Character slot', 'Have ' + S.slots + (S.vipSlots ? ' (' + S.vipSlots + ' from VIP ⭐)' : '') + '. More heroes running at once. Max ' + SLOT_COST.length + (S.vipSlots ? ' + ' + S.vipSlots + ' VIP' : ', VIPs get ' + VIP_SLOTS + ' more') + '.',
+            SLOT_COST[bought] || 0, 'buy-slot', bought >= SLOT_COST.length);
         html += shopRow('Pet yard', 'Holds ' + S.yard + ' pets. You need room for 2 pets to fuse.', YARD_COST[S.yard] || 0, 'buy-yard', S.yard >= YARD_COST.length);
         html += shopRow('Random pet egg', 'A new Common pet from any family, with random abilities.', EGG_COST, 'buy-egg', false);
         html += shopRow('Faster runs', 'Level ' + S.up.speed + '/5 · each level −10% run time.', SPEED_COST[S.up.speed] || 0, 'buy-speed', S.up.speed >= SPEED_COST.length);
@@ -1593,7 +1597,19 @@
             (g.lost.length ? '<div class="hero-sub">Lost: ' + esc(g.lost.join(', ')) + '</div>' : '') + '</div></div>').join('') + '</div>';
     }
 
-    function render() {
+    // Background refreshes wait while a dropdown is open or you are typing, so nothing closes under your finger.
+    let selHold = false, pendingRender = false;
+    document.addEventListener('pointerdown', e => { selHold = !!(e.target.closest && e.target.closest('select')); }, true);
+    document.addEventListener('change', e => { if (e.target.tagName === 'SELECT') selHold = false; }, true);
+    document.addEventListener('focusout', e => { if (e.target.tagName === 'SELECT') selHold = false; }, true);
+    function uiBusy() {
+        if (selHold) return true;
+        const a = document.activeElement;
+        return !!(a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range)$/.test(a.type))) && a.closest('.idle-tab, #idle-modal'));
+    }
+    function render(force) {
+        if (!force && uiBusy()) { pendingRender = true; renderTop(); return; }
+        pendingRender = false;
         countCache = null;
         checkAch();
         renderTop();
@@ -2124,7 +2140,13 @@
             if (!b || b.disabled) return;
             if (g === 'bj') { if (bjBusy) return; bjAct(b.dataset.cg); }
             if (g === 'roul') rlAct(b.dataset.cg, b.dataset.v);
-            if (g === 'mines') minesAct(b.dataset.cg, b.dataset.v);
+            if (g === 'mines') {
+                if (b.dataset.cg === 'tile') {
+                    const G = S.cg, t = +b.dataset.v;
+                    minesAct('tile', b.dataset.v);
+                    if (G && !G.done && S.cg === G) { minesTileInPlace(b, G); return; }   // safe bag: flip just this tile, no redraw
+                } else minesAct(b.dataset.cg, b.dataset.v);
+            }
             if (!cgSpin && !bjBusy) { modalOpen(); render(); } else render();
         };
         $('idle-modal-body').oninput = e => { if (e.target.id === 'cg-bet') betAmt = Math.floor(+e.target.value || 0); };
@@ -2303,6 +2325,17 @@
             S.totals.minesBest = Math.max(S.totals.minesBest || 0, mult);
             settle('💣 Mines', G.bet, G.back, 'cashed out at ' + mult + '×');
         }
+    }
+    function minesTileInPlace(b, G) {
+        b.removeAttribute('data-cg'); b.disabled = true;
+        b.className = 'mine-t open flip';
+        b.innerHTML = '<img src="rotmg sheet/bags/white.png" alt="">';
+        const k = G.open.length, mult = minesMult(k, G.m);
+        const res = document.querySelector('#idle-modal-body .cg-result');
+        if (res) res.innerHTML = '<b>' + k + ' bag' + (k === 1 ? '' : 's') + ' · ' + mult + '×</b><span class="hero-sub">next bag: ' + minesMult(k + 1, G.m) + '× · bet ' + fmt(G.bet) + ' ★</span>';
+        const cash = document.querySelector('#idle-modal-body [data-cg="cash"]');
+        if (cash) { cash.disabled = false; cash.textContent = '💰 Cash out ' + fmt(Math.floor(G.bet * mult)) + ' ★'; }
+        $('idle-modal-body').__html = null;
     }
     function minesView() {
         const G = S.cg && S.cg.g === 'mines' ? S.cg : null, playing = G && !G.done;
@@ -2669,7 +2702,7 @@
         if (b.dataset.act === 'chest') { openChest(CHEST.find(c => c.id === b.dataset.chest)); save(); render(); return; }
         const buy = (cost, fn) => { if (S.fame >= cost) { S.fame -= cost; fn(); toast('Bought!'); } };
         const act = b.dataset.act;
-        if (act === 'buy-slot' && S.slots < SLOT_COST.length) buy(SLOT_COST[S.slots], () => S.slots++);
+        if (act === 'buy-slot' && S.slots - (S.vipSlots || 0) < SLOT_COST.length) buy(SLOT_COST[S.slots - (S.vipSlots || 0)], () => S.slots++);
         if (act === 'buy-yard' && S.yard < YARD_COST.length) buy(YARD_COST[S.yard], () => S.yard++);
         if (act === 'buy-egg') { if (S.pets.length >= S.yard) { toast('Pet yard full'); return; } buy(EGG_COST, () => { const p = newPet(); toast('🥚 Hatched ' + p.name + '!'); }); }
         if (act === 'buy-speed' && S.up.speed < SPEED_COST.length) buy(SPEED_COST[S.up.speed], () => S.up.speed++);
@@ -2688,6 +2721,43 @@
     $('idle-modal-x').addEventListener('click', closeModal);
     $('idle-modal').addEventListener('click', e => { if (e.target.id === 'idle-modal') closeModal(); });
 
+    (function keepSameHtml() {
+        const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+        document.querySelectorAll('.idle-tab, #idle-modal-body').forEach(el => {
+            Object.defineProperty(el, 'innerHTML', {
+                configurable: true,
+                get() { return desc.get.call(this); },
+                set(v) {
+                    if (v === this.__html && this.__first === this.firstChild && this.firstChild) return;
+                    desc.set.call(this, v); this.__html = v; this.__first = this.firstChild;
+                }
+            });
+        });
+    })();
+    function vipGift() {
+        if (!S || !isVipNow()) return;
+        const d = new Date(), m = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        if (S.vipGiftMonth === m) return;
+        S.vipGiftMonth = m;
+        const got = [];
+        S.fame += 20000; got.push('<div class="gb-win-txt">+20,000 ★</div>');
+        let slotTxt = '';
+        if (!S.vipSlots) { S.vipSlots = VIP_SLOTS; S.slots += VIP_SLOTS; slotTxt = '<p>🧙 <b>+' + VIP_SLOTS + ' character slots</b> (now ' + S.slots + ')</p>'; }
+        const sp = shinyPool(), wp = whitePool(), keys = [];
+        if (sp.length) { const base = sp[Math.floor(Math.random() * sp.length)]; keys.push(base + '#' + rollRarity(minRarity(base))); }
+        for (let i = 0; i < 3 && wp.length; i++) keys.push(wp[Math.floor(Math.random() * wp.length)] + '#4');
+        keys.forEach(k => { S.found[k] = (S.found[k] || 0) + 1; });
+        countCache = null;
+        logEv('⭐ VIP gift: 20,000 fame' + (slotTxt ? ', +' + VIP_SLOTS + ' slots' : '') + ', ' + keys.length + ' items.');
+        save();
+        modalOpen = null;
+        $('idle-modal-body').onclick = null;
+        $('idle-modal-body').innerHTML = '<div class="chest-reveal"><h3>⭐ Thank you for supporting!</h3><div class="hero-sub">Your VIP gift for this month:</div>' + got.join('') + slotTxt +
+            '<div class="trade-in">' + keys.map(k => itemImg(item(k))).join('') + '</div><p>' + keys.map(k => { const it = item(k); return '<span' + nameCls(it) + '>' + esc(it.name) + '</span>'; }).join(' · ') + '</p>' +
+            '<p class="hero-sub">A new gift waits every month you are VIP.</p></div>';
+        $('idle-modal').hidden = false;
+        render(true);
+    }
     // live timers: progress bars every second, finish runs when time is up
     let lastEv = null;
     setInterval(() => {
@@ -2701,6 +2771,8 @@
             render();
         }
         if (tick()) { save(); render(); return; }
+        if (pendingRender && !uiBusy()) render();
+        if (S.vipGiftMonth !== undefined || isVipNow()) vipGift();
         document.querySelectorAll('.run-fill[data-end]').forEach(f => {
             const st = +f.dataset.start, en = +f.dataset.end;
             f.style.width = Math.min(100, (Date.now() - st) / (en - st) * 100) + '%';
