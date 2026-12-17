@@ -59,7 +59,7 @@
     const isVipNow = () => { try { return !!(window.rotmgIsVip && window.rotmgIsVip()); } catch (e) { return false; } };
     const YARD_COST = [0, 0, 400, 1200, 3000, 8000, 20000];             // pet yard slots
     const EGG_COST = 150;
-    const FORGE_COST = [1000, 2500, 5000, 10000];                       // upgrade rarity: → Uncommon, Rare, Legendary, Divine
+    const FORGE_COST = [1000, 2500, 5000, 20000];                       // upgrade rarity: → Uncommon, Rare, Legendary, Divine
     // casino
     const GAMBLE_UP = [0.6, 0.45, 0.3, 0.15];                           // Upgrade or Bust: chance to go Common→Unc, Unc→Rare, Rare→Leg, Leg→Divine
     const TRADE_N = 5;                                                  // Trade-up: 5 items → 1 of the next rarity
@@ -116,7 +116,7 @@
     const INC_CASTLE = 0.6, INC_HARD = 0.02, RUNE_EXTRA = 0.3, RUNE_ENDGAME = 0.04;
     // Exaltations: every 5 Endgame clears with a class = 1 exaltation for that class (max 40, kept forever)
     const EXALT_EVERY = 5, EXALT_MAX = 40;
-    const CHEST = [{ id: 'legend', name: 'Legendary Chest', r: 3, cost: 5000 }, { id: 'divine', name: 'Divine Chest', r: 4, cost: 10000 }];
+    const CHEST = [{ id: 'legend', name: 'Legendary Chest', r: 3, cost: 10000 }, { id: 'divine', name: 'Divine Chest', r: 4, cost: 30000 }];
     const SPEED_COST = [500, 1500, 4000, 10000, 25000];                 // each −10% run time
     const LUCK_COST = [800, 3000, 9000];                                // each +2% find chance
     const STAR_FAME = [150, 1000, 4000, 12000, 30000];                  // base fame for class stars 1–5 (5★ = a long life in Hard/Endgame)
