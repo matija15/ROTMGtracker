@@ -1667,7 +1667,7 @@
         const live = g => S.cg && S.cg.g === g && !S.cg.done;
         html += '<h3 class="idle-h3">🎲 Table Games</h3><div class="shop-list">' + [
             ['bj', '🃏 Blackjack', 'Beat the dealer to 21. Win pays 2×, Blackjack 2.5×.'],
-            ['roul', '🎡 Roulette', 'Red/black, even/odd, dozens or one number (36×).'],
+            ['roul', '🎡 Roulette', 'A real table: put chips on as many numbers and spots as you like.'],
             ['mines', '💣 Mines', 'Find white bags, dodge Oryx. Cash out any time.']
         ].map(g => '<div class="shop-row"><div><b>' + g[1] + '</b><div class="hero-sub">' + g[2] + '</div></div><button type="button" data-act="game" data-game="' + g[0] + '"' + (live(g[0]) ? ' class="cg-live"' : '') + '>' + (live(g[0]) ? '▶ Continue' : 'Play') + '</button></div>').join('') + '</div>';
         html += '<h3 class="idle-h3">💥 Upgrade or Bust</h3><div class="shop-list"><div class="shop-row"><div><b>Risk an item for a better rarity</b><div class="hero-sub">' +
@@ -1749,11 +1749,13 @@
             const total = Object.values(sel).reduce((a, x) => a + x, 0);
             let html = '<h3>📦 Trade-up: ' + TRADE_N + ' ' + RAR[r].name + ' → 1 ' + RAR[r + 1].name + '</h3><div class="hero-sub">Pick ' + TRADE_N + ' spare copies to trade. You always keep 1 of each item, and shinies can\'t be traded.</div>' +
                 '<div class="trade-bar"><b>' + total + ' / ' + TRADE_N + ' picked</b><button type="button" data-tr="auto">Auto-pick cheapest</button><button type="button" data-tr="clear"' + (total ? '' : ' disabled') + '>Clear</button>' +
-                '<button type="button" class="trade-go" data-tr="go"' + (total === TRADE_N ? '' : ' disabled') + '>📦 Trade</button></div>';
+                '<button type="button" class="trade-go" data-tr="go"' + (total === TRADE_N ? '' : ' disabled') + '>📦 Trade</button>' +
+                (Math.floor(tradePool(r).length / TRADE_N) >= 2 ? '<button type="button" class="trade-all" data-tr="everything">⚡ Trade all spares ×' + Math.floor(tradePool(r).length / TRADE_N) + '</button>' : '') + '</div>';
             html += spares.length ? '<div class="vault-list modal-list">' + spares.map(o => {
                 const n = sel[o.key] || 0, max = o.n - 1;
                 return '<div class="vault-row' + (n ? ' trade-on' : '') + '">' + itemImg(o) + '<div class="vault-name"><span' + nameCls(o) + '>' + esc(o.name) + '</span><div class="hero-sub">' + tierChip(o) + ' spare ×' + max + ' · sells for ' + fmt(o.sell) + ' ★</div></div>' +
-                    '<div class="trade-step"><button type="button" data-tr="minus" data-key="' + esc(o.key) + '"' + (n ? '' : ' disabled') + '>−</button><b>' + n + '</b><button type="button" data-tr="plus" data-key="' + esc(o.key) + '"' + (n < max && total < TRADE_N ? '' : ' disabled') + '>+</button></div></div>';
+                    '<div class="trade-step"><button type="button" data-tr="minus" data-key="' + esc(o.key) + '"' + (n ? '' : ' disabled') + '>−</button><b>' + n + '</b><button type="button" data-tr="plus" data-key="' + esc(o.key) + '"' + (n < max && total < TRADE_N ? '' : ' disabled') + '>+</button>' +
+                    (Math.floor(max / TRADE_N) >= 1 ? '<button type="button" class="trade-max" data-tr="all" data-key="' + esc(o.key) + '" title="Trade ' + (Math.floor(max / TRADE_N) * TRADE_N) + ' of these at once">⚡ ×' + Math.floor(max / TRADE_N) + '</button>' : '') + '</div></div>';
             }).join('') + '</div>' : '<p class="hero-sub">No spare ' + RAR[r].name + ' copies right now.</p>';
             setBody(html);
         };
@@ -1766,32 +1768,61 @@
             if (a === 'clear') Object.keys(sel).forEach(x => delete sel[x]);
             if (a === 'auto') { Object.keys(sel).forEach(x => delete sel[x]); tradePool(r).slice(0, TRADE_N).forEach(x => { sel[x] = (sel[x] || 0) + 1; }); }
             if (a === 'go') { doTrade(r, sel); return; }
+            if (a === 'all') {                                       // this item only, as many times as its spares allow
+                const o = owned().find(x => x.key === k), times = o ? Math.floor((o.n - 1) / TRADE_N) : 0;
+                if (!times) return;
+                if (times >= 5 && !confirm('Trade ' + (times * TRADE_N) + '× ' + o.name + ' into ' + times + ' ' + RAR[r + 1].name + ' whites?')) return;
+                tradeBulk(r, Array.from({ length: times }, () => Array(TRADE_N).fill(k)));
+                return;
+            }
+            if (a === 'everything') {                                // every spare of this rarity, cheapest first
+                const pool = tradePool(r), times = Math.floor(pool.length / TRADE_N);
+                if (!times) return;
+                if (!confirm('Trade ' + (times * TRADE_N) + ' spare ' + RAR[r].name + ' copies (cheapest first) into ' + times + ' ' + RAR[r + 1].name + ' whites?\nYou keep 1 of every item.')) return;
+                tradeBulk(r, Array.from({ length: times }, (_, i) => pool.slice(i * TRADE_N, i * TRADE_N + TRADE_N)));
+                return;
+            }
             modalOpen();
         };
         $('idle-modal').hidden = false;
         modalOpen();
     }
-    function doTrade(r, sel) {
-        {
-            const wp = whitePool(), used = [];
-            Object.keys(sel).forEach(k => { for (let i = 0; i < sel[k]; i++) used.push(k); });
-            const pool = tradePool(r);
-            if (used.length !== TRADE_N || !wp.length || used.some(k => pool.filter(x => x === k).length < used.filter(x => x === k).length)) { toast('Those items are not available anymore.'); return; }
-            used.forEach(k => useItem(k));
-            const base = wp[Math.floor(Math.random() * wp.length)];
-            const key = base + '#' + (r + 1);
+    function tradeBulk(r, batches) {         // batches: arrays of TRADE_N keys each; all checked, then done at once
+        const wp = whitePool();
+        if (!batches.length || !wp.length) return;
+        const need = {};
+        batches.forEach(b => b.forEach(k => { need[k] = (need[k] || 0) + 1; }));
+        const pool = tradePool(r), have = {};
+        pool.forEach(k => { have[k] = (have[k] || 0) + 1; });
+        if (Object.keys(need).some(k => (have[k] || 0) < need[k])) { toast('Those items are not available anymore.'); return; }
+        const got = {};
+        batches.forEach(b => {
+            b.forEach(k => useItem(k));
+            const key = wp[Math.floor(Math.random() * wp.length)] + '#' + (r + 1);
             S.found[key] = (S.found[key] || 0) + 1;
+            got[key] = (got[key] || 0) + 1;
             S.totals.tradeups++;
-            countCache = null;
-            logEv('📦 Trade-up: ' + TRADE_N + ' ' + RAR[r].name + ' → ' + RAR[r + 1].name + ' ' + base + '.');
-            save();
-            modalOpen = null;
-            $('idle-modal-body').onclick = null;
-            $('idle-modal-body').innerHTML = '<div class="chest-reveal"><h3>📦 Trade-up</h3><div class="trade-in">' + used.map(k => itemImg(item(k))).join('') + '</div><div class="hero-sub">↓</div>' +
-                itemImg(item(key)) + '<p><span class="rname-' + (r + 1) + '">' + RAR[r + 1].name + ' ' + esc(base) + '</span></p></div>';
-            $('idle-modal').hidden = false;
-        }
-        render();
+        });
+        countCache = null;
+        const used = Object.keys(need).reduce((a, k) => a + need[k], 0);
+        logEv('📦 Trade-up ×' + batches.length + ': ' + used + ' ' + RAR[r].name + ' → ' + batches.length + ' ' + RAR[r + 1].name + '.');
+        save();
+        const gotList = Object.keys(got).sort((a, b) => got[b] - got[a] || a.localeCompare(b));
+        modalOpen = null;
+        $('idle-modal-body').onclick = e => { const b = e.target.closest('[data-tr="again"]'); if (b) openTrade(r); };
+        $('idle-modal-body').innerHTML = '<div class="chest-reveal"><h3>📦 Trade-up ×' + batches.length + '</h3>' +
+            '<div class="hero-sub">Traded ' + used + ' ' + RAR[r].name + ' copies:</div><div class="trade-in">' + Object.keys(need).map(k => '<span class="trade-cnt">' + itemImg(item(k)) + '<b>×' + need[k] + '</b></span>').join('') + '</div>' +
+            '<div class="hero-sub">↓ you got ' + batches.length + ' ' + RAR[r + 1].name + ' white' + (batches.length === 1 ? '' : 's') + '</div>' +
+            '<div class="trade-out">' + gotList.map(k => '<div class="trade-got">' + itemImg(item(k)) + '<span class="rname-' + (r + 1) + '">' + esc(item(k).name) + '</span>' + (got[k] > 1 ? ' <b>×' + got[k] + '</b>' : '') + '</div>').join('') + '</div>' +
+            '<div class="cg-btns"><button type="button" data-tr="again">📦 Trade more</button></div></div>';
+        $('idle-modal').hidden = false;
+        render(true);
+    }
+    function doTrade(r, sel) {
+        const used = [];
+        Object.keys(sel).forEach(k => { for (let i = 0; i < sel[k]; i++) used.push(k); });
+        if (used.length !== TRADE_N) return;
+        tradeBulk(r, [used]);
     }
 
     // ---------- gifts: send an item to a friend as a one-time code ----------
@@ -2248,50 +2279,95 @@
         return html;
     }
 
-    // ---- 🎡 Roulette (European, one zero) ----
+    // ---- 🎡 Roulette (European, one zero): place chips on any spots, like a real table ----
     const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
     const REDS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
     const rlColor = n => n === 0 ? 'green' : REDS.includes(n) ? 'red' : 'black';
     const RL_BETS = { red: ['Red', 2, n => rlColor(n) === 'red'], black: ['Black', 2, n => rlColor(n) === 'black'], even: ['Even', 2, n => n && n % 2 === 0], odd: ['Odd', 2, n => n % 2 === 1],
-        low: ['1–18', 2, n => n >= 1 && n <= 18], high: ['19–36', 2, n => n >= 19], d1: ['1st 12', 3, n => n >= 1 && n <= 12], d2: ['2nd 12', 3, n => n >= 13 && n <= 24], d3: ['3rd 12', 3, n => n >= 25] };
-    let rlPick = 'red';
-    const rlBet = k => RL_BETS[k] || ['Number ' + k.slice(1), 36, n => n === +k.slice(1)];
+        low: ['1–18', 2, n => n >= 1 && n <= 18], high: ['19–36', 2, n => n >= 19], d1: ['1st 12', 3, n => n >= 1 && n <= 12], d2: ['2nd 12', 3, n => n >= 13 && n <= 24], d3: ['3rd 12', 3, n => n >= 25],
+        c1: ['Column 1', 3, n => n && n % 3 === 1], c2: ['Column 2', 3, n => n && n % 3 === 2], c3: ['Column 3', 3, n => n && n % 3 === 0] };
+    const rlBet = k => RL_BETS[k] || [String(+k.slice(1)), 36, n => n === +k.slice(1)];
+    const CHIPS = [10, 50, 100, 500, 1000, 5000, 25000];
+    let rlChip = 100, rlTable = {}, rlHistory = [];             // rlTable: spot → fame on it; rlHistory: for Undo
+    const rlTotal = () => Object.values(rlTable).reduce((a, x) => a + x, 0);
+    const chipFmt = x => x >= 1e6 ? (Math.round(x / 1e5) / 10) + 'm' : x >= 1000 ? (Math.round(x / 100) / 10) + 'k' : String(x);
     function rlAct(a, v) {
-        if (a === 'pick') { rlPick = v; return; }
-        if (a !== 'spin' || cgSpin) return;
-        const bet = takeBet();
-        if (!bet) return;
-        const n = Math.floor(Math.random() * 37), b = rlBet(rlPick), back = b[2](n) ? bet * b[1] : 0;
+        if (cgSpin) return;
+        if (a === 'chip') { rlChip = +v; return; }
+        if (a === 'spot') {
+            if (rlTotal() + rlChip > S.fame) { toast('Not enough fame for another ' + fmt(rlChip) + ' chip.'); return; }
+            rlTable[v] = (rlTable[v] || 0) + rlChip; rlHistory.push([v, rlChip]); return;
+        }
+        if (a === 'undo') { const h = rlHistory.pop(); if (h) { rlTable[h[0]] -= h[1]; if (rlTable[h[0]] <= 0) delete rlTable[h[0]]; } return; }
+        if (a === 'clear') { rlTable = {}; rlHistory = []; return; }
+        if (a === 'double') {
+            if (rlTotal() * 2 > S.fame) { toast('Not enough fame to double.'); return; }
+            Object.keys(rlTable).forEach(k => { rlHistory.push([k, rlTable[k]]); rlTable[k] *= 2; }); return;
+        }
+        if (a === 'rebet') {
+            const last = S.rlLast && S.rlLast.table;
+            if (!last) return;
+            const t = Object.values(last).reduce((x, y) => x + y, 0);
+            if (t > S.fame) { toast('Not enough fame to repeat that bet (' + fmt(t) + ' ★).'); return; }
+            rlTable = Object.assign({}, last); rlHistory = Object.keys(rlTable).map(k => [k, rlTable[k]]); return;
+        }
+        if (a !== 'spin') return;
+        const bet = rlTotal();
+        if (bet < MIN_BET) { toast('Place some chips first (min ' + MIN_BET + ' fame).'); return; }
+        if (bet > S.fame) { toast('Not enough fame.'); return; }
+        S.fame -= bet;
+        const n = Math.floor(Math.random() * 37), table = Object.assign({}, rlTable);
+        const wins = Object.keys(table).filter(k => rlBet(k)[2](n));
+        const back = wins.reduce((x, k) => x + table[k] * rlBet(k)[1], 0);
         S.rlHist = [n].concat(S.rlHist || []).slice(0, 12);
-        if (back && rlPick[0] === 'n') S.totals.roulNum = (S.totals.roulNum || 0) + 1;
-        settle('🎡 Roulette', bet, back, b[0] + ', ball on ' + n);
+        if (wins.some(k => k[0] === 'n')) S.totals.roulNum = (S.totals.roulNum || 0) + 1;
+        settle('🎡 Roulette', bet, back, Object.keys(table).length + ' spot' + (Object.keys(table).length === 1 ? '' : 's') + ', ball on ' + n);
+        S.rlLast = { n, bet, back, table, wins }; save();
+        rlTable = {}; rlHistory = [];
         cgSpin = true;
         const tile = x => '<div class="reel-tile rl-' + rlColor(x) + '"><b>' + x + '</b></div>';
         const WIN = 32, tiles = [];
-        let i = (WHEEL.indexOf(n) - WIN + 37 * 4) % 37;
-        for (let k = 0; k < 40; k++) tiles.push(tile(WHEEL[(i + k) % 37]));
-        $('idle-modal-body').innerHTML = '<h3>🎡 Roulette</h3><div class="hero-sub">Your bet: <b>' + esc(b[0]) + '</b> · ' + fmt(bet) + ' ★</div>' +
-            '<div class="reel-win"><div class="reel-strip" id="reel-strip">' + tiles.join('') + '</div><div class="reel-mark"></div></div><div class="gb-result" id="gb-result"></div>';
+        const st = (WHEEL.indexOf(n) - WIN + 37 * 4) % 37;
+        for (let k = 0; k < 40; k++) tiles.push(tile(WHEEL[(st + k) % 37]));
+        const b = $('idle-modal-body');
+        b.innerHTML = '<h3>🎡 Roulette</h3><div class="hero-sub">Bet ' + fmt(bet) + ' ★ on ' + Object.keys(table).length + ' spot' + (Object.keys(table).length === 1 ? '' : 's') + '. No more bets!</div>' +
+            '<div class="reel-win"><div class="reel-strip" id="reel-strip">' + tiles.join('') + '</div><div class="reel-mark"></div></div>';
+        b.__html = null;
         const strip = $('reel-strip'), W = 84;
         const off = WIN * W + W / 2 - strip.parentNode.clientWidth / 2 + (Math.random() * 40 - 20);
         requestAnimationFrame(() => requestAnimationFrame(() => { strip.style.transform = 'translateX(' + (-off) + 'px)'; }));
         render();
-        setTimeout(() => {
-            cgSpin = false;
-            S.rlLast = { n, bet, back, pick: b[0] };
-            render();
-        }, 4300);
+        setTimeout(() => { cgSpin = false; rlFlash = true; render(true); setTimeout(() => { rlFlash = false; }, 1500); }, 4300);
     }
+    let rlFlash = false;
     function rlView() {
-        const L = S.rlLast;
-        let html = '<h3>🎡 Roulette</h3><div class="hero-sub">Pick a bet, then spin. Red/black, even/odd, 1–18/19–36 pay 2× · dozens 3× · one number 36×.</div>';
-        if (L) html += '<div class="cg-result"><span class="rl-ball rl-' + rlColor(L.n) + '">' + L.n + '</span> <b>' + esc(L.pick) + '</b>' + netHtml(L.bet, L.back) + '</div>';
+        const L = S.rlLast, show = L && L.table;                // after a spin: show where the ball landed until new chips go down
+        const onTable = rlTotal() ? rlTable : show ? L.table : {};
+        const ghost = !rlTotal() && show;
+        const spot = (k, label, cls) => {
+            const amt = onTable[k], won = ghost && L.wins.includes(k);
+            return '<button type="button" class="rl-spot ' + (cls || '') + (won ? ' rl-won' : '') + (ghost && L.n === +k.slice(1) && k[0] === 'n' ? ' rl-hit' : '') + '" data-cg="spot" data-v="' + k + '">' +
+                '<span>' + label + '</span>' + (amt ? '<i class="rl-coin' + (ghost ? ' ghost' : '') + '">' + chipFmt(amt) + '</i>' : '') + '</button>';
+        };
+        let html = '<h3>🎡 Roulette</h3><div class="hero-sub">Pick a chip, then tap any spots, as many as you like. Numbers pay 36× · dozens & columns 3× · red/black, even/odd, 1–18/19–36 pay 2×.</div>';
+        if (L && L.table) html += '<div class="cg-result' + (rlFlash ? ' cg-pop' : '') + '"><span class="rl-ball rl-' + rlColor(L.n) + '">' + L.n + '</span><span>' + (L.wins.length ? L.wins.map(k => rlBet(k)[0]).join(', ') + ' won' : 'No winning spots') + '</span>' + netHtml(L.bet, L.back) + '</div>';
+        else if (L) html += '<div class="cg-result"><span class="rl-ball rl-' + rlColor(L.n) + '">' + L.n + '</span>' + netHtml(L.bet, L.back) + '</div>';
         if (S.rlHist && S.rlHist.length) html += '<div class="rl-hist">Last: ' + S.rlHist.map(x => '<span class="rl-ball sm rl-' + rlColor(x) + '">' + x + '</span>').join('') + '</div>';
-        const pb = (k, label, cls) => '<button type="button" class="rl-b ' + (cls || '') + (rlPick === k ? ' on' : '') + '" data-cg="pick" data-v="' + k + '">' + label + '</button>';
-        html += '<div class="rl-grid">' + Object.keys(RL_BETS).map(k => pb(k, RL_BETS[k][0], k === 'red' ? 'rl-red' : k === 'black' ? 'rl-black' : '')).join('') + '</div>';
-        html += '<div class="rl-nums">' + pb('n0', '0', 'rl-green rl-zero');
-        for (let n = 1; n <= 36; n++) html += pb('n' + n, n, 'rl-' + rlColor(n));
-        html += '</div>' + betBar(false) + '<div class="cg-btns"><button type="button" class="cg-go" data-cg="spin">🎡 Spin on ' + esc(rlBet(rlPick)[0]) + ' (' + rlBet(rlPick)[1] + '×)</button></div>';
+        // the table: 0 on top, then 12 rows of 3, column bets at the bottom
+        html += '<div class="rl-table">' + spot('n0', '0', 'rl-green rl-zero');
+        for (let r = 0; r < 12; r++) for (let c = 1; c <= 3; c++) { const n = r * 3 + c; html += spot('n' + n, n, 'rl-' + rlColor(n)); }
+        html += spot('c1', '2:1', 'rl-out') + spot('c2', '2:1', 'rl-out') + spot('c3', '2:1', 'rl-out') + '</div>';
+        html += '<div class="rl-outside">' + ['d1', 'd2', 'd3'].map(k => spot(k, RL_BETS[k][0], 'rl-out')).join('') + '</div>';
+        html += '<div class="rl-outside rl-six">' + [['low', '1–18', ''], ['even', 'Even', ''], ['red', '◆', 'rl-red'], ['black', '◆', 'rl-black'], ['odd', 'Odd', ''], ['high', '19–36', '']].map(x => spot(x[0], x[1], 'rl-out ' + x[2])).join('') + '</div>';
+        const affordable = CHIPS.filter(c => c <= Math.max(S.fame, 10));
+        if (!affordable.includes(rlChip)) rlChip = affordable[affordable.length - 1] || 10;
+        html += '<div class="rl-chips">' + CHIPS.map(c => '<button type="button" class="rl-chip c' + c + (c === rlChip ? ' on' : '') + '" data-cg="chip" data-v="' + c + '"' + (c > S.fame ? ' disabled' : '') + '>' + chipFmt(c) + '</button>').join('') + '</div>';
+        const tot = rlTotal();
+        html += '<div class="rl-bar"><span>On table: <b>' + fmt(tot) + '</b> ★ · you have ' + fmt(S.fame) + ' ★</span>' +
+            '<button type="button" data-cg="undo"' + (rlHistory.length ? '' : ' disabled') + '>↶ Undo</button><button type="button" data-cg="clear"' + (tot ? '' : ' disabled') + '>Clear</button>' +
+            '<button type="button" data-cg="double"' + (tot && tot * 2 <= S.fame ? '' : ' disabled') + '>×2</button>' +
+            (L && L.table && !tot ? '<button type="button" data-cg="rebet">↻ Same bet (' + chipFmt(Object.values(L.table).reduce((x, y) => x + y, 0)) + ')</button>' : '') + '</div>';
+        html += '<div class="cg-btns"><button type="button" class="cg-go" data-cg="spin"' + (tot >= MIN_BET ? '' : ' disabled') + '>🎡 Spin' + (tot ? ' (' + fmt(tot) + ' ★)' : '') + '</button></div>';
         return html;
     }
 
