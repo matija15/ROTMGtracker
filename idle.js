@@ -65,8 +65,8 @@
     const TINKER = [{ n: 3, r: 1, fame: 1500, bonus: 'pots' }, { n: 2, r: 2, fame: 3000, bonus: 'gpots' }, { n: 1, r: 3, fame: 6000, bonus: 'egg' }];
     // Mystery boxes (odds add up to 1)
     const BOXES = [
-        { id: 'oryx', name: 'Oryx Box', cost: 2500, odds: [['fame', 0.44, 400, 1500], ['skin', 0.06], ['r2', 0.3], ['r3', 0.15], ['r4', 0.04], ['shiny', 0.01]] },
-        { id: 'divine', name: 'Divine Box', cost: 10000, odds: [['fame', 0.32, 3000, 7000], ['skin', 0.08], ['r3', 0.42], ['r4', 0.15], ['shiny', 0.03]] }
+        { id: 'oryx', name: 'Oryx Box', cost: 2500, odds: [['fame', 0.40, 400, 1500], ['skin', 0.06], ['pet', 0.04], ['r2', 0.3], ['r3', 0.15], ['r4', 0.04], ['shiny', 0.01]] },
+        { id: 'divine', name: 'Divine Box', cost: 10000, odds: [['fame', 0.26, 3000, 7000], ['skin', 0.08], ['pet', 0.06], ['r3', 0.42], ['r4', 0.15], ['shiny', 0.03]] }
     ];
     // Dungeon modifiers: when a hero has them on, each run rolls one at random (or none)
     const MODS = [
@@ -528,7 +528,105 @@
         { name: "Snowy Owl", img: "rotmg sheet/pets/woodland/Snowy Owl.png", fam: "Woodland" },
         { name: "Solar Owl", img: "rotmg sheet/pets/woodland/Solar Owl.png", fam: "Woodland" },
         { name: "Squirrel", img: "rotmg sheet/pets/woodland/Squirrel.png", fam: "Woodland" },
-        { name: "Young Elk", img: "rotmg sheet/pets/woodland/Young Elk.png", fam: "Woodland" }
+        { name: "Young Elk", img: "rotmg sheet/pets/woodland/Young Elk.png", fam: "Woodland" },
+        { name: "Air Spirit", img: "rotmg sheet/pets/misc/Air Spirit.png", fam: "Miscellaneous" },
+        { name: "Angelic Blossom", img: "rotmg sheet/pets/misc/Angelic Blossom.png", fam: "Miscellaneous" },
+        { name: "Auroral Sprite God", img: "rotmg sheet/pets/misc/Auroral Sprite God.png", fam: "Miscellaneous" },
+        { name: "Bananalien", img: "rotmg sheet/pets/misc/Bananalien.png", fam: "Miscellaneous" },
+        { name: "Bes' Artifact", img: "rotmg sheet/pets/misc/Bes' Artifact.png", fam: "Miscellaneous" },
+        { name: "Blessed Blade", img: "rotmg sheet/pets/misc/Blessed Blade.png", fam: "Miscellaneous" },
+        { name: "Blue Thing", img: "rotmg sheet/pets/misc/Blue Thing.png", fam: "Miscellaneous" },
+        { name: "Blue Turtle Shell", img: "rotmg sheet/pets/misc/Blue Turtle Shell.png", fam: "Miscellaneous" },
+        { name: "Bouncing Slime", img: "rotmg sheet/pets/misc/Bouncing Slime.png", fam: "Miscellaneous" },
+        { name: "Carnivorous Plant", img: "rotmg sheet/pets/misc/Carnivorous Plant.png", fam: "Miscellaneous" },
+        { name: "Christmas Tree", img: "rotmg sheet/pets/misc/Christmas Tree.png", fam: "Miscellaneous" },
+        { name: "Corrupted Watering Can", img: "rotmg sheet/pets/misc/Corrupted Watering Can.png", fam: "Miscellaneous" },
+        { name: "Crystal Pony", img: "rotmg sheet/pets/misc/Crystal Pony.png", fam: "Miscellaneous" },
+        { name: "Cursed Blade", img: "rotmg sheet/pets/misc/Cursed Blade.png", fam: "Miscellaneous" },
+        { name: "Dreidel", img: "rotmg sheet/pets/misc/Dreidel.png", fam: "Miscellaneous" },
+        { name: "Duality", img: "rotmg sheet/pets/misc/Duality.png", fam: "Miscellaneous" },
+        { name: "Earth Spirit", img: "rotmg sheet/pets/misc/Earth Spirit.png", fam: "Miscellaneous" },
+        { name: "Easter Island Head", img: "rotmg sheet/pets/misc/Easter Island Head.png", fam: "Miscellaneous" },
+        { name: "Enchanted Broom", img: "rotmg sheet/pets/misc/Enchanted Broom.png", fam: "Miscellaneous" },
+        { name: "Fire Spirit", img: "rotmg sheet/pets/misc/Fire Spirit.png", fam: "Miscellaneous" },
+        { name: "Fizzy Drink", img: "rotmg sheet/pets/misc/Fizzy Drink.png", fam: "Miscellaneous" },
+        { name: "Geb's Artifact", img: "rotmg sheet/pets/misc/Geb's Artifact.png", fam: "Miscellaneous" },
+        { name: "Gingerbread Man", img: "rotmg sheet/pets/misc/Gingerbread Man.png", fam: "Miscellaneous" },
+        { name: "Golden Chess Piece", img: "rotmg sheet/pets/misc/Golden Chess Piece.png", fam: "Miscellaneous" },
+        { name: "Goldy", img: "rotmg sheet/pets/misc/Goldy.png", fam: "Miscellaneous" },
+        { name: "Graylien", img: "rotmg sheet/pets/misc/Graylien.png", fam: "Miscellaneous" },
+        { name: "Great Jelly", img: "rotmg sheet/pets/misc/Great Jelly.png", fam: "Miscellaneous" },
+        { name: "Green Turtle Shell", img: "rotmg sheet/pets/misc/Green Turtle Shell.png", fam: "Miscellaneous" },
+        { name: "Grub", img: "rotmg sheet/pets/misc/Grub.png", fam: "Miscellaneous" },
+        { name: "Guiding Spirit", img: "rotmg sheet/pets/misc/Guiding Spirit.png", fam: "Miscellaneous" },
+        { name: "Gummy Bear", img: "rotmg sheet/pets/misc/Gummy Bear.png", fam: "Miscellaneous" },
+        { name: "HP Pot Pet", img: "rotmg sheet/pets/misc/HP Pot Pet.png", fam: "Miscellaneous" },
+        { name: "Helper Bagston", img: "rotmg sheet/pets/misc/Helper Bagston.png", fam: "Miscellaneous" },
+        { name: "Hungry Toolbox", img: "rotmg sheet/pets/misc/Hungry Toolbox.png", fam: "Miscellaneous" },
+        { name: "Infested Bagston", img: "rotmg sheet/pets/misc/Infested Bagston.png", fam: "Miscellaneous" },
+        { name: "Jalapeno", img: "rotmg sheet/pets/misc/Jalapeno.png", fam: "Miscellaneous" },
+        { name: "Janus the Fategazer", img: "rotmg sheet/pets/misc/Janus the Fategazer.png", fam: "Miscellaneous" },
+        { name: "Jelly", img: "rotmg sheet/pets/misc/Jelly.png", fam: "Miscellaneous" },
+        { name: "King Skin of the Toys", img: "rotmg sheet/pets/misc/King Skin of the Toys.png", fam: "Miscellaneous" },
+        { name: "Knight Companion", img: "rotmg sheet/pets/misc/Knight Companion.png", fam: "Miscellaneous" },
+        { name: "Leprechaun's Walking Hat", img: "rotmg sheet/pets/misc/Leprechaun's Walking Hat.png", fam: "Miscellaneous" },
+        { name: "Lil' Davy", img: "rotmg sheet/pets/misc/Lil' Davy.png", fam: "Miscellaneous" },
+        { name: "Lil' Oryx", img: "rotmg sheet/pets/misc/Lil' Oryx.png", fam: "Miscellaneous" },
+        { name: "Lil\u2019 Dark Ambrosia", img: "rotmg sheet/pets/misc/Lil\u2019 Dark Ambrosia.png", fam: "Miscellaneous" },
+        { name: "Lil\u2019 Ice Cream", img: "rotmg sheet/pets/misc/Lil\u2019 Ice Cream.png", fam: "Miscellaneous" },
+        { name: "Lovey Teddy", img: "rotmg sheet/pets/misc/Lovey Teddy.png", fam: "Miscellaneous" },
+        { name: "MP Pot Pet", img: "rotmg sheet/pets/misc/MP Pot Pet.png", fam: "Miscellaneous" },
+        { name: "Mini Creampuff", img: "rotmg sheet/pets/misc/Mini Creampuff.png", fam: "Miscellaneous" },
+        { name: "Mini Crystal Steed", img: "rotmg sheet/pets/misc/Mini Crystal Steed.png", fam: "Miscellaneous" },
+        { name: "Mini Desire Troll", img: "rotmg sheet/pets/misc/Mini Desire Troll.png", fam: "Miscellaneous" },
+        { name: "Mini Ghost Ship", img: "rotmg sheet/pets/misc/Mini Ghost Ship.png", fam: "Miscellaneous" },
+        { name: "Mini Gigacorn", img: "rotmg sheet/pets/misc/Mini Gigacorn.png", fam: "Miscellaneous" },
+        { name: "Mini Limon", img: "rotmg sheet/pets/misc/Mini Limon.png", fam: "Miscellaneous" },
+        { name: "Mini Lord", img: "rotmg sheet/pets/misc/Mini Lord.png", fam: "Miscellaneous" },
+        { name: "Mini Marble Colossus", img: "rotmg sheet/pets/misc/Mini Marble Colossus.png", fam: "Miscellaneous" },
+        { name: "Mini Model Ship", img: "rotmg sheet/pets/misc/Mini Model Ship.png", fam: "Miscellaneous" },
+        { name: "Mini Nikao", img: "rotmg sheet/pets/misc/Mini Nikao.png", fam: "Miscellaneous" },
+        { name: "Mini Paper Lantern", img: "rotmg sheet/pets/misc/Mini Paper Lantern.png", fam: "Miscellaneous" },
+        { name: "Mini Polaris", img: "rotmg sheet/pets/misc/Mini Polaris.png", fam: "Miscellaneous" },
+        { name: "Mini Pot Of Gold", img: "rotmg sheet/pets/misc/Mini Pot Of Gold.png", fam: "Miscellaneous" },
+        { name: "Mini Rototo", img: "rotmg sheet/pets/misc/Mini Rototo.png", fam: "Miscellaneous" },
+        { name: "Mini Slime God", img: "rotmg sheet/pets/misc/Mini Slime God.png", fam: "Miscellaneous" },
+        { name: "Mini Sphinx", img: "rotmg sheet/pets/misc/Mini Sphinx.png", fam: "Miscellaneous" },
+        { name: "Mini Sprite God", img: "rotmg sheet/pets/misc/Mini Sprite God.png", fam: "Miscellaneous" },
+        { name: "Mini Stone Oryx", img: "rotmg sheet/pets/misc/Mini Stone Oryx.png", fam: "Miscellaneous" },
+        { name: "Mini Tornado", img: "rotmg sheet/pets/misc/Mini Tornado.png", fam: "Miscellaneous" },
+        { name: "Mini \u2018Odonna", img: "rotmg sheet/pets/misc/Mini \u2018Odonna.png", fam: "Miscellaneous" },
+        { name: "Mr Cactus Jr.", img: "rotmg sheet/pets/misc/Mr Cactus Jr..png", fam: "Miscellaneous" },
+        { name: "Mr Cactus", img: "rotmg sheet/pets/misc/Mr Cactus.png", fam: "Miscellaneous" },
+        { name: "Music Box", img: "rotmg sheet/pets/misc/Music Box.png", fam: "Miscellaneous" },
+        { name: "Mystery Epic Pet", img: "rotmg sheet/pets/misc/Mystery Epic Pet.png", fam: "Miscellaneous" },
+        { name: "Mystery Legendary Pet", img: "rotmg sheet/pets/misc/Mystery Legendary Pet.png", fam: "Miscellaneous" },
+        { name: "Mystery Rare Pet", img: "rotmg sheet/pets/misc/Mystery Rare Pet.png", fam: "Miscellaneous" },
+        { name: "Nut's Artifact", img: "rotmg sheet/pets/misc/Nut's Artifact.png", fam: "Miscellaneous" },
+        { name: "Oryx the Exalted", img: "rotmg sheet/pets/misc/Oryx the Exalted.png", fam: "Miscellaneous" },
+        { name: "Paper Lantern", img: "rotmg sheet/pets/misc/Paper Lantern.png", fam: "Miscellaneous" },
+        { name: "Phantom Tea Set", img: "rotmg sheet/pets/misc/Phantom Tea Set.png", fam: "Miscellaneous" },
+        { name: "Pink Heart", img: "rotmg sheet/pets/misc/Pink Heart.png", fam: "Miscellaneous" },
+        { name: "Possessed Staff", img: "rotmg sheet/pets/misc/Possessed Staff.png", fam: "Miscellaneous" },
+        { name: "Red Bagston", img: "rotmg sheet/pets/misc/Red Bagston.png", fam: "Miscellaneous" },
+        { name: "Red Heart", img: "rotmg sheet/pets/misc/Red Heart.png", fam: "Miscellaneous" },
+        { name: "Red Helper Bagston", img: "rotmg sheet/pets/misc/Red Helper Bagston.png", fam: "Miscellaneous" },
+        { name: "Red Turtle Shell", img: "rotmg sheet/pets/misc/Red Turtle Shell.png", fam: "Miscellaneous" },
+        { name: "Searing Soul", img: "rotmg sheet/pets/misc/Searing Soul.png", fam: "Miscellaneous" },
+        { name: "Seraphim", img: "rotmg sheet/pets/misc/Seraphim.png", fam: "Miscellaneous" },
+        { name: "Shroom", img: "rotmg sheet/pets/misc/Shroom.png", fam: "Miscellaneous" },
+        { name: "Sir Bagston", img: "rotmg sheet/pets/misc/Sir Bagston.png", fam: "Miscellaneous" },
+        { name: "Snowman", img: "rotmg sheet/pets/misc/Snowman.png", fam: "Miscellaneous" },
+        { name: "Sol the Engery Drink", img: "rotmg sheet/pets/misc/Sol the Engery Drink.png", fam: "Miscellaneous" },
+        { name: "Sprite Star", img: "rotmg sheet/pets/misc/Sprite Star.png", fam: "Miscellaneous" },
+        { name: "Sprout Slime", img: "rotmg sheet/pets/misc/Sprout Slime.png", fam: "Miscellaneous" },
+        { name: "Suntanned Snowman", img: "rotmg sheet/pets/misc/Suntanned Snowman.png", fam: "Miscellaneous" },
+        { name: "TV Buddy", img: "rotmg sheet/pets/misc/TV Buddy.png", fam: "Miscellaneous" },
+        { name: "Time Traveling Phonebox", img: "rotmg sheet/pets/misc/Time Traveling Phonebox.png", fam: "Miscellaneous" },
+        { name: "Toaster", img: "rotmg sheet/pets/misc/Toaster.png", fam: "Miscellaneous" },
+        { name: "Valentine Cupcake", img: "rotmg sheet/pets/misc/Valentine Cupcake.png", fam: "Miscellaneous" },
+        { name: "Water Spirit", img: "rotmg sheet/pets/misc/Water Spirit.png", fam: "Miscellaneous" },
+        { name: "Wooden Burrito", img: "rotmg sheet/pets/misc/Wooden Burrito.png", fam: "Miscellaneous" }
     ];
     // ---------- class gear rules (like the real game) ----------
     // [weapon family, ability type, armor type]. Weapon subtypes count as their family
@@ -1166,10 +1264,10 @@
         const a3 = pick(['savage', 'fury', 'electric', 'magic', 'decoy'].filter(x => x !== a2));
         return ['heal', a2, a3];
     }
-    const FAMILIES = [{id: 'Aquatic', icon: 'rotmg sheet/pets/aquatic.png'}, {id: 'Automaton', icon: 'rotmg sheet/pets/automaton.png'}, {id: 'Avian', icon: 'rotmg sheet/pets/avian.png'}, {id: 'Canine', icon: 'rotmg sheet/pets/canine.png'}, {id: 'Exotic', icon: 'rotmg sheet/pets/exotic.png'}, {id: 'Farm', icon: 'rotmg sheet/pets/farm.png'}, {id: 'Feline', icon: 'rotmg sheet/pets/feline.png'}, {id: 'Humanoid', icon: 'rotmg sheet/pets/humanoid.png'}, {id: 'Insect', icon: 'rotmg sheet/pets/insect.png'}, {id: 'Penguin', icon: 'rotmg sheet/pets/penguin.png'}, {id: 'Reptile', icon: 'rotmg sheet/pets/reptile.png'}, {id: 'Spooky', icon: 'rotmg sheet/pets/spooky.png'}, {id: 'Woodland', icon: 'rotmg sheet/pets/woodland.png'}];
-    function newPet(rarity, level, fam) {
+    const FAMILIES = [{id: 'Aquatic', icon: 'rotmg sheet/pets/aquatic.png'}, {id: 'Automaton', icon: 'rotmg sheet/pets/automaton.png'}, {id: 'Avian', icon: 'rotmg sheet/pets/avian.png'}, {id: 'Canine', icon: 'rotmg sheet/pets/canine.png'}, {id: 'Exotic', icon: 'rotmg sheet/pets/exotic.png'}, {id: 'Farm', icon: 'rotmg sheet/pets/farm.png'}, {id: 'Feline', icon: 'rotmg sheet/pets/feline.png'}, {id: 'Humanoid', icon: 'rotmg sheet/pets/humanoid.png'}, {id: 'Insect', icon: 'rotmg sheet/pets/insect.png'}, {id: 'Penguin', icon: 'rotmg sheet/pets/penguin.png'}, {id: 'Reptile', icon: 'rotmg sheet/pets/reptile.png'}, {id: 'Spooky', icon: 'rotmg sheet/pets/spooky.png'}, {id: 'Woodland', icon: 'rotmg sheet/pets/woodland.png'}, {id: 'Miscellaneous', icon: 'rotmg sheet/pets/misc.png', noEgg: true}];
+    function newPet(rarity, level, fam, forced) {
         const pool = PET_SKINS.filter(x => !fam || x.fam === fam);
-        const skin = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+        const skin = forced || (pool.length ? pool[Math.floor(Math.random() * pool.length)] : null);
         const p = { id: S.nextId++, name: skin ? skin.name : PET_NAMES[Math.floor(Math.random() * PET_NAMES.length)], skin: skin ? skin.img : null,
             rarity: rarity || 'common', level: level || 1, xp: 0, abil: rollAbilities(), fam: skin ? skin.fam : null };
         if (skin && !S.skinsSeen.includes(skin.name)) S.skinsSeen.push(skin.name);
@@ -1427,12 +1525,12 @@
                 (partner && nextR ? '<button type="button" class="fuse-btn" data-act="fuse" data-with="' + partner.id + '">Fuse → ' + nextR.name + ' (' + fmt(nextR.fuse) + ' ★)</button>' : '') +
                 '<button type="button" class="hero-kill" data-act="release">Release</button></div></div>';
         }).join('') + '</div>';
-        if (S.pets.length < S.yard) html += '<div class="egg-row">' + FAMILIES.map(f => '<button type="button" class="sim-run sim-open egg-btn" data-act="egg" data-fam="' + f.id + '"><img src="' + esc(f.icon) + '" alt=""> ' + f.id + ' egg (' + EGG_COST + ' ★)</button>').join('') + '</div>';
+        if (S.pets.length < S.yard) html += '<div class="egg-row">' + FAMILIES.filter(f => !f.noEgg).map(f => '<button type="button" class="sim-run sim-open egg-btn" data-act="egg" data-fam="' + f.id + '"><img src="' + esc(f.icon) + '" alt=""> ' + f.id + ' egg (' + EGG_COST + ' ★)</button>').join('') + '</div>';
         else html += '<div class="hero-sub">Pet yard full (' + S.yard + '). Upgrade it in the Shop.</div>';
         if (PET_SKINS.length) {
             html += '<h3 class="idle-h3">Pet skins · ' + S.skinsSeen.length + ' / ' + PET_SKINS.length + '</h3>' + FAMILIES.map(f => {
                 const list = PET_SKINS.filter(x => x.fam === f.id);
-                return '<div class="skin-fam"><img src="' + esc(f.icon) + '" alt=""> ' + f.id + ' · ' + list.filter(x => S.skinsSeen.includes(x.name)).length + ' / ' + list.length + '</div><div class="skin-grid">' +
+                return '<div class="skin-fam"><img src="' + esc(f.icon) + '" alt=""> ' + f.id + ' · ' + list.filter(x => S.skinsSeen.includes(x.name)).length + ' / ' + list.length + (f.noEgg ? ' <small class="hero-sub">(no egg: from Mystery Boxes)</small>' : '') + '</div><div class="skin-grid">' +
                     list.map(x => '<div class="skin' + (S.skinsSeen.includes(x.name) ? '' : ' unseen') + '" title="' + (S.skinsSeen.includes(x.name) ? esc(x.name) : '???') + '"><img src="' + esc(x.img) + '" alt=""></div>').join('') + '</div>';
             }).join('');
         }
@@ -1561,8 +1659,8 @@
         html += '<h3 class="idle-h3">📦 Trade-up</h3><div class="shop-list">';
         for (let r = 0; r < 4; r++) {
             const n = tradePool(r).length;
-            html += '<div class="shop-row"><div><b>' + TRADE_N + ' ' + RAR[r].name + ' → 1 ' + RAR[r + 1].name + '</b><div class="hero-sub">Uses ' + TRADE_N + ' spare ' + RAR[r].name + ' copies (your cheapest). You get a random ' + RAR[r + 1].name + ' white from a tier you unlocked. Spares: <b>' + fmt(n) + '</b></div></div>' +
-                '<button type="button" data-act="trade" data-r="' + r + '"' + (n >= TRADE_N ? '' : ' disabled') + '>Trade ' + TRADE_N + '</button></div>';
+            html += '<div class="shop-row"><div><b>' + TRADE_N + ' ' + RAR[r].name + ' → 1 ' + RAR[r + 1].name + '</b><div class="hero-sub">Pick ' + TRADE_N + ' spare ' + RAR[r].name + ' copies yourself. You get a random ' + RAR[r + 1].name + ' white from a tier you unlocked. Spares: <b>' + fmt(n) + '</b></div></div>' +
+                '<button type="button" data-act="trade" data-r="' + r + '"' + (n >= TRADE_N ? '' : ' disabled') + '>Choose ' + TRADE_N + '</button></div>';
         }
         html += '</div><div class="hero-sub shop-tip">Trade-up only uses spare copies (it always leaves you 1 of each item) and never uses shinies.</div>';
         html += '<div class="idle-stats">' + [['Items busted', fmt(S.totals.busted)], ['Upgrades won', fmt(S.totals.gambleUp)], ['Trade-ups', fmt(S.totals.tradeups)], ['Fame won', fmt(S.totals.coinWon)], ['Fame lost', fmt(S.totals.coinLost)]]
@@ -1624,10 +1722,45 @@
         if (act === 'bust') { openBust(); return; }
         if (act === 'box') { openBox(BOXES.find(x => x.id === b.dataset.box), !!b.dataset.free); return; }
         if (act === 'game') { openGame(b.dataset.game); return; }
-        if (act === 'trade') {
-            const r = +b.dataset.r, pool = tradePool(r), wp = whitePool();
-            if (pool.length < TRADE_N || !wp.length) return;
-            const used = pool.slice(0, TRADE_N);
+        if (act === 'trade') { openTrade(+b.dataset.r); return; }
+        render();
+    });
+    function openTrade(r) {
+        const sel = {};
+        modalOpen = () => {
+            const spares = owned().filter(o => o.r === r && o.slot && o.tier !== 'shiny' && o.n >= 2).sort((a, b) => a.sell - b.sell || a.name.localeCompare(b.name));
+            Object.keys(sel).forEach(k => { const o = spares.find(x => x.key === k); sel[k] = o ? Math.min(sel[k], o.n - 1) : 0; if (!sel[k]) delete sel[k]; });
+            const total = Object.values(sel).reduce((a, x) => a + x, 0);
+            let html = '<h3>📦 Trade-up: ' + TRADE_N + ' ' + RAR[r].name + ' → 1 ' + RAR[r + 1].name + '</h3><div class="hero-sub">Pick ' + TRADE_N + ' spare copies to trade. You always keep 1 of each item, and shinies can\'t be traded.</div>' +
+                '<div class="trade-bar"><b>' + total + ' / ' + TRADE_N + ' picked</b><button type="button" data-tr="auto">Auto-pick cheapest</button><button type="button" data-tr="clear"' + (total ? '' : ' disabled') + '>Clear</button>' +
+                '<button type="button" class="trade-go" data-tr="go"' + (total === TRADE_N ? '' : ' disabled') + '>📦 Trade</button></div>';
+            html += spares.length ? '<div class="vault-list modal-list">' + spares.map(o => {
+                const n = sel[o.key] || 0, max = o.n - 1;
+                return '<div class="vault-row' + (n ? ' trade-on' : '') + '">' + itemImg(o) + '<div class="vault-name"><span' + nameCls(o) + '>' + esc(o.name) + '</span><div class="hero-sub">' + tierChip(o) + ' spare ×' + max + ' · sells for ' + fmt(o.sell) + ' ★</div></div>' +
+                    '<div class="trade-step"><button type="button" data-tr="minus" data-key="' + esc(o.key) + '"' + (n ? '' : ' disabled') + '>−</button><b>' + n + '</b><button type="button" data-tr="plus" data-key="' + esc(o.key) + '"' + (n < max && total < TRADE_N ? '' : ' disabled') + '>+</button></div></div>';
+            }).join('') + '</div>' : '<p class="hero-sub">No spare ' + RAR[r].name + ' copies right now.</p>';
+            setBody(html);
+        };
+        $('idle-modal-body').onclick = e => {
+            const b = e.target.closest('[data-tr]');
+            if (!b || b.disabled) return;
+            const a = b.dataset.tr, k = b.dataset.key;
+            if (a === 'plus') sel[k] = (sel[k] || 0) + 1;
+            if (a === 'minus') { sel[k]--; if (!sel[k]) delete sel[k]; }
+            if (a === 'clear') Object.keys(sel).forEach(x => delete sel[x]);
+            if (a === 'auto') { Object.keys(sel).forEach(x => delete sel[x]); tradePool(r).slice(0, TRADE_N).forEach(x => { sel[x] = (sel[x] || 0) + 1; }); }
+            if (a === 'go') { doTrade(r, sel); return; }
+            modalOpen();
+        };
+        $('idle-modal').hidden = false;
+        modalOpen();
+    }
+    function doTrade(r, sel) {
+        {
+            const wp = whitePool(), used = [];
+            Object.keys(sel).forEach(k => { for (let i = 0; i < sel[k]; i++) used.push(k); });
+            const pool = tradePool(r);
+            if (used.length !== TRADE_N || !wp.length || used.some(k => pool.filter(x => x === k).length < used.filter(x => x === k).length)) { toast('Those items are not available anymore.'); return; }
             used.forEach(k => useItem(k));
             const base = wp[Math.floor(Math.random() * wp.length)];
             const key = base + '#' + (r + 1);
@@ -1643,7 +1776,7 @@
             $('idle-modal').hidden = false;
         }
         render();
-    });
+    }
 
     // ---------- gifts: send an item to a friend as a one-time code ----------
     // No server: the code holds the item, who it is for (their gift ID) and a check so it can't be faked or changed.
@@ -1850,6 +1983,7 @@
         if (o[0] === 'fame') return pct + ' ' + fmt(o[2]) + '–' + fmt(o[3]) + ' ★';
         if (o[0] === 'shiny') return '<span class="shiny-word">' + pct + ' Shiny</span>';
         if (o[0] === 'skin') return '<span class="skin-word">' + pct + ' Skin</span>';
+        if (o[0] === 'pet') return '<span class="skin-word">' + pct + ' Misc pet</span>';
         const r = +o[0].slice(1);
         return '<span class="rname-' + r + '">' + pct + ' ' + RAR[r].name + '</span>';
     }
@@ -1864,6 +1998,11 @@
         const wp = whitePool();
         if (o[0] === 'fame') return { type: 'fame', amt: Math.round(o[2] + Math.random() * (o[3] - o[2])) };
         if (o[0] === 'skin') { const k = randomSkin(); if (k) return { type: 'skin', key: k }; o = ['r3']; }
+        if (o[0] === 'pet') {                                        // Miscellaneous pets only come from boxes (event pets), unseen ones first
+            const all = PET_SKINS.filter(x => x.fam === 'Miscellaneous'), fresh = all.filter(x => !S.skinsSeen.includes(x.name)), pool = fresh.length ? fresh : all;
+            if (pool.length) return { type: 'pet', skin: pool[Math.floor(Math.random() * pool.length)] };
+            o = ['r3'];
+        }
         if (o[0] === 'shiny') {
             const sp = shinyPool();
             if (sp.length) { const base = sp[Math.floor(Math.random() * sp.length)]; return { type: 'item', key: base + '#' + rollRarity(minRarity(base)) }; }
@@ -1875,6 +2014,7 @@
     function reelTile(res) {
         if (res.type === 'fame') return '<div class="reel-tile rt-fame"><span>★</span><small>' + fmt(res.amt) + '</small></div>';
         if (res.type === 'skin') { const [c, n] = res.key.split(/\/(.+)/); return '<div class="reel-tile rt-skin"><img src="' + esc(skinPath(c, n)) + '" alt=""></div>'; }
+        if (res.type === 'pet') return '<div class="reel-tile rt-skin"><img src="' + esc(res.skin.img) + '" alt=""></div>';
         const it = item(res.key);
         return '<div class="reel-tile rt-r' + it.r + (it.tier === 'shiny' ? ' rt-shiny' : '') + '"><img src="' + esc(it.img) + '" alt=""></div>';
     }
@@ -1890,6 +2030,14 @@
             const [c, n] = res.key.split(/\/(.+)/), cls = CLASSES.find(x => x.toLowerCase() === c) || c;
             if (S.skins.includes(res.key)) { res.dupe = bx.cost >= 10000 ? 3000 : 800; S.fame += res.dupe; txt = cls + ' skin ' + n + ' (duplicate, +' + fmt(res.dupe) + ' fame)'; }
             else { S.skins.push(res.key); S.totals.skinsGot = (S.totals.skinsGot || 0) + 1; txt = 'new ' + cls + ' skin: ' + n; }
+        }
+        else if (res.type === 'pet') {
+            const newSeen = !S.skinsSeen.includes(res.skin.name);
+            if (newSeen) S.skinsSeen.push(res.skin.name);
+            if (S.pets.length < S.yard) {
+                newPet(null, null, 'Miscellaneous', res.skin);
+                txt = 'pet ' + res.skin.name + (newSeen ? ' (new!)' : '');
+            } else { res.dupe = bx.cost >= 10000 ? 3000 : 800; S.fame += res.dupe; txt = 'pet ' + res.skin.name + ' (pet yard full, +' + fmt(res.dupe) + ' fame)'; }
         }
         else {
             S.found[res.key] = (S.found[res.key] || 0) + 1;
@@ -1915,6 +2063,7 @@
             if (!r) return;
             const sk = res.type === 'skin' ? res.key.split(/\/(.+)/) : null;
             r.innerHTML = (res.type === 'fame' ? '<div class="gb-win-txt">+' + fmt(res.amt) + ' ★</div>'
+                : res.type === 'pet' ? '<span class="item-wrap"><img src="' + esc(res.skin.img) + '" alt=""></span><div><b class="skin-word">' + esc(res.skin.name) + '</b> <small>(Miscellaneous pet' + (res.dupe ? ', pet yard full: +' + fmt(res.dupe) + ' ★' : ', it joined your pets!') + ')</small></div>'
                 : sk ? '<span class="item-wrap"><img src="' + esc(skinPath(sk[0], sk[1])) + '" alt=""></span><div><b class="skin-word">' + esc(sk[1]) + '</b> <small>(' + esc(CLASSES.find(x => x.toLowerCase() === sk[0]) || sk[0]) + ' skin' + (res.dupe ? ', duplicate +' + fmt(res.dupe) + ' ★' : ', new!') + ')</small></div>'
                 : itemImg(item(res.key)) + '<div><span class="rname-' + item(res.key).r + '">' + esc(RAR[item(res.key).r].name + ' ' + item(res.key).name) + '</span></div>') +
                 '<button type="button" class="tool-btn" data-act="again">Open another (' + fmt(bx.cost) + ' ★)</button>';
@@ -1926,7 +2075,7 @@
     // ---------- casino games: Blackjack, Roulette, Mines ----------
     // The bet is taken when a game starts and every result is saved right away, so reloading the page can't undo a loss.
     const MIN_BET = 10;
-    let betAmt = 100, cgSpin = false;
+    let betAmt = 100, cgSpin = false, curGame = null;
     function betBar(off) {
         betAmt = Math.max(MIN_BET, Math.floor(betAmt) || MIN_BET);
         return '<div class="cg-bet"><b>Bet</b><input type="number" id="cg-bet" min="' + MIN_BET + '" step="10" value="' + betAmt + '"' + (off ? ' disabled' : '') + '>' +
@@ -1962,20 +2111,21 @@
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
     function openGame(g) {
+        curGame = g;
         if (S.cg && !S.cg.done && S.cg.g !== g) { toast('Finish your ' + ({ bj: 'Blackjack hand', mines: 'Mines game' })[S.cg.g] + ' first.'); g = S.cg.g; }
         modalOpen = () => {
-            if (cgSpin) return;
-            $('idle-modal-body').innerHTML = g === 'bj' ? bjView() : g === 'roul' ? rlView() : minesView();
+            if (cgSpin || bjBusy) return;
+            setBody(g === 'bj' ? bjView() : g === 'roul' ? rlView() : minesView());
         };
         $('idle-modal-body').onclick = e => {
             const c = e.target.closest('[data-chip]');
             if (c) { const i = $('cg-bet'); if (i) betAmt = Math.floor(+i.value || 0); chip(c.dataset.chip); modalOpen(); return; }
             const b = e.target.closest('[data-cg]');
             if (!b || b.disabled) return;
-            if (g === 'bj') bjAct(b.dataset.cg);
+            if (g === 'bj') { if (bjBusy) return; bjAct(b.dataset.cg); }
             if (g === 'roul') rlAct(b.dataset.cg, b.dataset.v);
             if (g === 'mines') minesAct(b.dataset.cg, b.dataset.v);
-            if (!cgSpin) { modalOpen(); render(); }
+            if (!cgSpin && !bjBusy) { modalOpen(); render(); } else render();
         };
         $('idle-modal-body').oninput = e => { if (e.target.id === 'cg-bet') betAmt = Math.floor(+e.target.value || 0); };
         $('idle-modal').hidden = false;
@@ -1991,7 +2141,27 @@
         return v;
     }
     const bjNatural = h => h.length === 2 && bjValue(h) === 21;
-    const cardHtml = (c, hide) => hide ? '<span class="cg-card back"></span>' : '<span class="cg-card' + (c % 4 === 1 || c % 4 === 2 ? ' red' : '') + '"><b>' + RANK[Math.floor(c / 4)] + '</b>' + SUIT[c % 4] + '</span>';
+    const cardHtml = (c, hide, anim) => hide ? '<span class="cg-card back' + (anim ? ' ' + anim : '') + '"></span>' :
+        '<span class="cg-card' + (c % 4 === 1 || c % 4 === 2 ? ' red' : '') + (anim ? ' ' + anim : '') + '"><b>' + RANK[Math.floor(c / 4)] + '</b><i>' + SUIT[c % 4] + '</i></span>';
+    let bjVis = null, bjBusy = false, bjNew = '';              // what is shown while the cards are being dealt
+    function bjSnap() { const G = S.cg && S.cg.g === 'bj' ? S.cg : null; return G ? { p: G.p.length, d: G.d.length, hole: G.done, res: G.done } : { p: 0, d: 0, hole: false, res: false }; }
+    function bjAnimate(v) {                  // the result is already decided and saved; this only shows it step by step
+        const G = S.cg, st = [];
+        if (v.p === 0 && v.d === 0) st.push('p', 'd', 'p', 'd');
+        let p = st.length ? 2 : v.p, d = st.length ? 2 : v.d;
+        while (p < G.p.length) { st.push('p'); p++; }
+        if (G.done) { if (!v.hole) st.push('hole'); while (d < G.d.length) { st.push('d'); d++; } st.push('res'); }
+        bjVis = v; bjBusy = true;
+        const paint = () => { if (modalOpen && curGame === 'bj') { const b = $('idle-modal-body'); b.innerHTML = bjView(); b.__html = null; } };
+        const next = () => {
+            if (!st.length) { bjBusy = false; bjVis = null; bjNew = ''; paint(); render(); return; }
+            const x = st.shift();
+            if (x === 'p') v.p++; else if (x === 'd') v.d++; else if (x === 'hole') v.hole = true; else v.res = true;
+            bjNew = x; paint();
+            setTimeout(next, x === 'res' ? 0 : x === 'hole' ? 650 : x === 'd' && v.hole ? 800 : 480);
+        };
+        next();
+    }
     function bjDraw() {
         const G = S.cg;
         if (!G.deck.length) G.deck = shuffle(Array.from({ length: 312 }, (_, i) => i % 52));
@@ -2014,6 +2184,14 @@
         settle('🃏 Blackjack', G.bet, back, res);
     }
     function bjAct(a) {
+        const before = bjSnap(), old = S.cg;
+        bjActNow(a);
+        const after = S.cg && S.cg.g === 'bj' ? S.cg : null;
+        if (!after) return;
+        if (after !== old) { before.p = 0; before.d = 0; before.hole = false; before.res = false; }   // a new hand was dealt
+        if (after.p.length !== before.p || after.d.length !== before.d || after.done !== before.res) bjAnimate(before);
+    }
+    function bjActNow(a) {
         const G = S.cg && S.cg.g === 'bj' ? S.cg : null;
         if (a === 'deal' && (!G || G.done)) {
             const bet = takeBet();
@@ -2029,14 +2207,19 @@
         if (a === 'double' && G.p.length === 2 && S.fame >= G.bet) { S.fame -= G.bet; G.bet *= 2; G.doubled = true; G.p.push(bjDraw()); bjFinish(); }
     }
     function bjView() {
-        const G = S.cg && S.cg.g === 'bj' ? S.cg : null, playing = G && !G.done;
+        const G = S.cg && S.cg.g === 'bj' ? S.cg : null, v = bjVis || bjSnap(), playing = G && !G.done;
         let html = '<h3>🃏 Blackjack</h3><div class="hero-sub">Get closer to 21 than the dealer without going over. Dealer stands on 17. Win 2× · Blackjack 2.5× · tie = bet back.</div>';
         if (G) {
-            html += '<div class="cg-table"><div class="cg-hand"><small>Dealer' + (G.done ? ' · ' + bjValue(G.d) : '') + '</small><div>' + G.d.map((c, i) => cardHtml(c, !G.done && i === 1)).join('') + '</div></div>' +
-                '<div class="cg-hand"><small>You · ' + bjValue(G.p) + (G.doubled ? ' · doubled' : '') + ' · bet ' + fmt(G.bet) + ' ★</small><div>' + G.p.map(c => cardHtml(c)).join('') + '</div></div></div>';
-            if (G.done) html += '<div class="cg-result"><b>' + esc(G.res) + '</b>' + netHtml(G.bet, G.back) + '</div>';
+            const dv = G.d.slice(0, v.d), pv = G.p.slice(0, v.p);
+            const dVal = !dv.length ? '' : v.hole ? bjValue(dv) : bjValue([dv[0]]) + ' + ?';
+            html += '<div class="cg-table"><div class="cg-hand"><small>Dealer' + (dVal !== '' ? ' · ' + dVal : '') + '</small><div class="cg-cards">' +
+                dv.map((c, i) => cardHtml(c, i === 1 && !v.hole, bjBusy && ((bjNew === 'd' && i === dv.length - 1) ? 'deal-in' : (bjNew === 'hole' && i === 1) ? 'flip-in' : ''))).join('') + '</div></div>' +
+                '<div class="cg-hand"><div class="cg-cards">' + pv.map((c, i) => cardHtml(c, false, bjBusy && bjNew === 'p' && i === pv.length - 1 ? 'deal-in' : '')).join('') + '</div>' +
+                '<small>You · ' + (pv.length ? bjValue(pv) : '') + (G.doubled ? ' · doubled' : '') + ' · bet ' + fmt(G.bet) + ' ★</small></div></div>';
+            if (G.done && v.res) html += '<div class="cg-result cg-pop"><b>' + esc(G.res) + '</b>' + netHtml(G.bet, G.back) + '</div>';
         }
-        html += betBar(playing);
+        html += betBar(playing || bjBusy);
+        if (bjBusy) return html + '<div class="cg-btns"><button type="button" disabled>Dealing…</button></div>';
         html += '<div class="cg-btns">' + (playing
             ? '<button type="button" data-cg="hit">Hit</button><button type="button" data-cg="stand">Stand</button>' + (G.p.length === 2 ? '<button type="button" data-cg="double"' + (S.fame >= G.bet ? '' : ' disabled') + '>Double (' + fmt(G.bet) + ' ★)</button>' : '')
             : '<button type="button" class="cg-go" data-cg="deal">' + (G ? 'Deal again' : 'Deal') + '</button>') + '</div>';
@@ -2092,7 +2275,7 @@
 
     // ---- 💣 Mines (5×5, white bag = safe, Oryx = mine) ----
     const MINE_OPTS = [1, 3, 5, 10, 15, 20, 24];
-    let mineCount = 3;
+    let mineCount = 3, minesFlip = -1, minesFlipT = 0;
     function minesMult(k, m) { let x = 0.97; for (let i = 0; i < k; i++) x *= (25 - i) / (25 - m - i); return Math.floor(x * 100) / 100; }
     function minesAct(a, v) {
         const G = S.cg && S.cg.g === 'mines' ? S.cg : null;
@@ -2108,11 +2291,13 @@
         if (a === 'tile') {
             const t = +v;
             if (G.open.includes(t)) return;
+            minesFlip = t; minesFlipT = Date.now();
             if (G.mines.includes(t)) { G.boom = t; G.done = true; G.back = 0; settle('💣 Mines', G.bet, 0, 'hit Oryx after ' + G.open.length + ' bags'); return; }
             G.open.push(t);
             if (G.open.length === 25 - G.m) a = 'cash'; else { save(); return; }
         }
         if (a === 'cash' && G.open.length) {
+            if (minesFlip !== G.open[G.open.length - 1]) { minesFlip = -2; minesFlipT = Date.now(); }
             const mult = minesMult(G.open.length, G.m);
             G.done = true; G.back = Math.floor(G.bet * mult); G.mult = mult;
             S.totals.minesBest = Math.max(S.totals.minesBest || 0, mult);
@@ -2129,7 +2314,10 @@
         for (let t = 0; t < 25; t++) {
             const open = G && G.open.includes(t), mine = G && G.mines.includes(t), show = G && G.done;
             const inner = open ? '<img src="rotmg sheet/bags/white.png" alt="">' : show && mine ? '<img src="rotmg sheet/mini/otmg.png" alt="">' : show ? '<img class="dim" src="rotmg sheet/bags/white.png" alt="">' : '';
-            html += '<button type="button" class="mine-t' + (open ? ' open' : '') + (show && mine ? ' mine' + (G.boom === t ? ' boom' : '') : '') + '"' + (playing && !open ? ' data-cg="tile" data-v="' + t + '"' : ' disabled') + '>' + inner + '</button>';
+            const fresh = Date.now() - minesFlipT < 900;
+            const anim = fresh && t === minesFlip && (open || G.boom === t) ? ' flip' : fresh && show && !open && G.boom !== t ? ' reveal' : '';
+            html += '<button type="button" class="mine-t' + (open ? ' open' : '') + (show && mine ? ' mine' + (G.boom === t ? ' boom' : '') : '') + anim + '"' + (anim === ' reveal' ? ' style="animation-delay:' + (250 + t * 25) + 'ms"' : '') +
+                (playing && !open ? ' data-cg="tile" data-v="' + t + '"' : ' disabled') + '>' + inner + '</button>';
         }
         html += '</div>';
         if (playing) html += '<div class="cg-btns"><button type="button" class="cg-go" data-cg="cash"' + (G.open.length ? '' : ' disabled') + '>💰 Cash out ' + (G.open.length ? fmt(Math.floor(G.bet * minesMult(G.open.length, G.m))) + ' ★' : '') + '</button></div>';
@@ -2206,7 +2394,9 @@
     });
 
     // ---------- wardrobe (character skins) ----------
+    let wardLockedOpen = false;
     function openWardrobe(h) {
+        wardLockedOpen = false;
         modalOpen = () => {
             if (!S.heroes.includes(h)) { closeModal(); return; }
             const c = h.cls.toLowerCase(), all = SKINS[c] || [], mine = all.filter(n => S.skins.includes(c + '/' + n));
@@ -2216,8 +2406,10 @@
                 (set ? ' <b>Full ' + esc(set) + ' equipped: the set skin is showing.</b>' : ' A full ST set shows its set skin.') + '</div>' +
                 '<div class="skin-pick">' + tile(classSprite(h.cls), 'Classic', '', !h.skin, false) + mine.map(n => tile(skinPath(h.cls, n), n, n, h.skin === n, false)).join('') + '</div>';
             const locked = all.filter(n => !S.skins.includes(c + '/' + n));
-            if (locked.length) html += '<details class="gear-guide"><summary>🔒 Not unlocked yet (' + locked.length + ')</summary><div class="skin-pick">' + locked.map(n => tile(skinPath(h.cls, n), n, n, false, true)).join('') + '</div></details>';
-            $('idle-modal-body').innerHTML = html;
+            if (locked.length) html += '<details class="gear-guide" id="ward-locked"' + (wardLockedOpen ? ' open' : '') + '><summary>🔒 Not unlocked yet (' + locked.length + ')</summary><div class="skin-pick">' + locked.map(n => tile(skinPath(h.cls, n), n, n, false, true)).join('') + '</div></details>';
+            setBody(html);
+            const dl = $('ward-locked');
+            if (dl) dl.ontoggle = () => { wardLockedOpen = dl.open; };
             $('idle-modal-body').onclick = e => {
                 const b = e.target.closest('[data-skin]');
                 if (!b) return;
@@ -2296,6 +2488,12 @@
         modalOpen();
     }
     function closeModal() { modalOpen = null; $('idle-modal').hidden = true; }
+    function setBody(html) {                 // re-render the open window only when something changed (keeps open lists, animations, scroll)
+        const b = $('idle-modal-body');
+        if (b.__html === html && b.__first === b.firstChild) return;
+        b.innerHTML = html;
+        b.__html = html; b.__first = b.firstChild;
+    }
 
     // ---------- events ----------
     function heroOf(el) { const c = el.closest('[data-hero]'); return c && S.heroes.find(h => h.id === +c.dataset.hero); }
