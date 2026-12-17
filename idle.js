@@ -1295,6 +1295,11 @@
         S.totals.fed += fed;
         return fed;
     }
+    function feedDupesTo(pet) {
+        let n = 0;
+        dupeList().sort((a, b) => b.food - a.food).forEach(o => { if (pet.level < rarityOf(pet).max) { n += feedPet(pet, o.key, o.dn); countCache = null; } });
+        return n;
+    }
     function petIcon(p, cls) {
         return p.skin ? '<img src="' + esc(p.skin) + '" alt="" class="' + (cls || 'pet-img') + '">' : '<span class="' + (cls || 'pet-img') + ' pet-emoji">🐾</span>';
     }
@@ -1507,6 +1512,10 @@
         let html = '<div class="pet-help hero-sub">Feed items to level your pet (costs a little fame per item' + (ev && ev.freeFeed ? ', <b>free right now: Pet Feast!</b>' : '') + '). Two <b>max level</b> pets of the same rarity can <b>fuse</b> into the next rarity; the pet you press Fuse on keeps its look and abilities. Abilities unlock at Common, Uncommon and Legendary.</div>';
         const pb = petBonus();
         html += '<div class="pet-bonus">Active pet: <b>−' + (pb.death * 100).toFixed(1) + '%</b> death · <b>+' + (pb.fame * 100).toFixed(1) + '%</b> fame · <b>+' + (pb.find * 100).toFixed(1) + '%</b> find</div>';
+        const dupN = dupeList().reduce((a, o) => a + o.dn, 0);
+        const hungry = S.pets.filter(p => p.level < rarityOf(p).max).length;
+        html += '<div class="pet-feedbar"><div><b>🍖 ' + fmt(dupN) + '</b> duplicate items to feed<div class="hero-sub">Uses spare copies only. Your best copy of each item and all Legendary / Divine items are kept.</div></div>' +
+            '<button type="button" class="tool-btn" data-act="feed-all"' + (dupN && hungry ? '' : ' disabled') + '>🍖 Feed all pets</button></div>';
         html += '<div class="pet-list">' + S.pets.map(p => {
             const r = rarityOf(p);
             const ri = petRarIndex(p);
@@ -1524,6 +1533,7 @@
                     return '<div class="abil' + (on ? '' : ' locked') + '"><b>' + ABIL[a].name + '</b> ' + (on ? ABIL[a].desc(p.level) : '🔒 ' + PET_RAR[ABIL_UNLOCK[i]].name) + '</div>';
                 }).join('') + '</div>' +
                 '<div class="pet-btns">' + (p.id === S.activePet ? '<span class="active-tag">Active</span>' : '<button type="button" data-act="activate">Make active</button>') +
+                (maxed ? '' : '<button type="button" class="pet-feed-btn" data-act="pet-feed"' + (dupN ? '' : ' disabled') + '>🍖 Feed duplicates</button>') +
                 (partner && nextR ? '<button type="button" class="fuse-btn" data-act="fuse" data-with="' + partner.id + '">Fuse → ' + nextR.name + ' (' + fmt(nextR.fuse) + ' ★)</button>' : '') +
                 '<button type="button" class="hero-kill" data-act="release">Release</button></div></div>';
         }).join('') + '</div>';
@@ -2696,10 +2706,20 @@
             S.fame -= EGG_COST;
             const p = newPet(null, null, b.dataset.fam);
             toast('🥚 Hatched ' + p.name + '!');
+        } else if (act === 'feed-all') {
+            const order = S.pets.slice().sort((a, b) => (b.id === S.activePet) - (a.id === S.activePet) || petRarIndex(b) - petRarIndex(a));
+            let n = 0, got = 0;
+            order.forEach(p => { const k = feedDupesTo(p); if (k) { n += k; got++; } });
+            toast(n ? 'Fed ' + fmt(n) + ' items to ' + got + ' pet' + (got > 1 ? 's' : '') : 'Nothing to feed (no duplicates, pets max level, or not enough fame)');
         } else {
             const p = S.pets.find(x => x.id === +b.closest('[data-pet]').dataset.pet);
             if (!p) return;
             if (act === 'activate') S.activePet = p.id;
+            else if (act === 'pet-feed') {
+                const lv = p.level;
+                const n = feedDupesTo(p);
+                toast(n ? 'Fed ' + fmt(n) + ' items to ' + p.name + (p.level > lv ? ' · Lv ' + lv + ' → ' + p.level : '') + (p.level >= rarityOf(p).max ? ' · MAX!' : '') : (p.level >= rarityOf(p).max ? p.name + ' is max level, fuse it!' : 'Nothing to feed (no duplicates or not enough fame)'));
+            }
             else if (act === 'release') {
                 if (!confirm('Release ' + p.name + '? It is gone forever.')) return;
                 S.pets = S.pets.filter(x => x !== p);
