@@ -15,12 +15,15 @@ const SUPPORTERS = [
  * Post the month's code in a members-only post on Buy Me a Coffee. Only scrambled versions (hashes) are stored here. */
 const VIP_HASHES = {"2026-12":"e68ae1de5da245bab9bdee470562b77c44bd9f02829f80027e5eb71a914d0633","2027-01":"00b6b9285c472313e695807a3d714287c531b2b3b61bbb822d9b530e799fb4c7","2027-02":"0f68305900949c17d7438d94f20e0be7da63411a651ab2dbf0373f2943fc6102","2027-03":"9061a94eaaecfb44c18e275b6789b21da90ed2e174e145025bb3616f44cc84b7","2027-04":"7ae8aa9a803a7ba24848e73f8143e8716fcd6c87e15edffb15bf13ba463f8ae8","2027-05":"b5512ed70294cd897bc6b889ba69e59b7036b120ea04731d09e7675467a99511","2027-06":"2b1aa0a6436c7fa43a1dc074f09108998311e0c76e6c6f2fe2ed33f8b408b6fe","2027-07":"0ae5c3d81846e85fe64d67a7408aed27c516067ae063cdac35fde58cf92e7d9c","2027-08":"ebb885eccb08c0dd97729cb42ddeebaf8b34a024fc643d21bba303eb84598dc4","2027-09":"652ae0378ed8ec450399ff38b8f05ff4a84f631d21f89d5468a05bc65d2d07b3","2027-10":"92672df0053d8c5e55629f3f766162ed27d596a5e7c90693277103ae6e2e1f01","2027-11":"508af2fcc734618e760c19eabd500373e2da12a337e974d73f84810e6385f84b","2027-12":"f3a56458fb90ca28bd3f735e40e00aa69fc1fd9ba626c53f4b4cd942f59f188e"};
 
+/* Lifetime VIP codes (never expire). To switch one off, delete its line here. Codes themselves are only in your private vip-lifetime-codes.txt. */
+const VIP_LIFETIME = ["cfb91207be81572449cacc5aa2871e0e5dbb0cf84923577ef485691eaed638b7","0d55fa45ad8255841d7cb84c87e586ac55e0ed5742be36b297a5120dcf0d7cc7","01d9b2f20d56abfceca3de24fd2c6c671d857b2886b856f661b9d78aeced5a38","4ecd05e5a1919fb4ad56663cd698bf225f570e3a39215ce619112c730481c8f0","01818370c00d8597370f069b23d259510209560128b608ba30bab35479a92d70","a84fe3178a4e95f039dfdc8e3f6af3afb43538debbafc4ed165f1cbd249cd9d0","5858c60589c5e75bbc82e16a4842510aaf48f78ffe52ebc2fae8bcb0cecca048","ee47b0abfc399ba2ae8a0a757d7b584de191de12e08b60be03862d872f5f2c68","517ce186dff653adc2fa8f013b854d8dfc4f0c944f6cd36f615ef3d41543789f","c7caeb4ef0d57800fea2a316e06d475d21233cf67e121626fd42bb19aa1918ef"];
+
 (function () {
     'use strict';
     const KEY = 'ui:vip';
     const month = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
     function isVip() {
-        try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!(v && v.month === month()); } catch (e) { return false; }
+        try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!(v && (v.month === month() || (v.life && VIP_LIFETIME.includes(v.life)))); } catch (e) { return false; }
     }
     window.rotmgIsVip = isVip;
 
@@ -125,9 +128,14 @@ const VIP_HASHES = {"2026-12":"e68ae1de5da245bab9bdee470562b77c44bd9f02829f80027
         const code = back.querySelector('#sup-code').value.trim().toUpperCase().replace(/\s+/g, '');
         if (!code) return;
         if (!window.crypto || !crypto.subtle) { setMsg('Open the site with https:// to use codes.', 'bad'); return; }
-        const m = month();
+        const m = month(), h = await sha256('rotmgtracker:' + code);
+        if (VIP_LIFETIME.includes(h)) {                         // lifetime code: VIP forever (until its line is removed above)
+            try { localStorage.setItem(KEY, JSON.stringify({ life: h })); } catch (e) {}
+            render(); setMsg('⭐ Lifetime VIP activated. Thank you!', 'ok');
+            return;
+        }
         if (!VIP_HASHES[m]) { setMsg('No VIP code for this month yet.', 'bad'); return; }
-        if (await sha256('rotmgtracker:' + code) === VIP_HASHES[m]) {
+        if (h === VIP_HASHES[m]) {
             try { localStorage.setItem(KEY, JSON.stringify({ month: m })); } catch (e) {}
             render();
         } else {
